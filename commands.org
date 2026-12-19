@@ -1,0 +1,80 @@
+#+Commands
+* IOS CLI
+- enable: Enter privileged EXEC mode.
+- disable: Return to user EXEC mode.
+- reload: Reboot the device.
+- show running-config: View the running-config.
+- show startup-config: View the startup-config.
+- write: Save device configuration.
+- write memory: Save device configuration.
+- copy running-config startup-config: Save device configuration.
+- write erase: Erase startup config.
+- erase startup-config: Erase startup config.
+- erase nvram: Erase startup config.
+- show (command) include (string): Limit show command to output lines that
+  include the specified string.
+- hostname (name): Set the devices hostname.
+- enable password (password): Configure an unhashed enable password.
+- enable secret (password): Configure a hashed enable secret.
+- service password-encryption: Encrypt passwords in the configuration with type
+  7 encryption.
+- exit: Return to the previous level in the IOS CLI hierarchy.
+- end: Return to privileged EXEC mode from any configuration mode.
+* Ethernet LAN Switching
+- show mac address-table: View the switches MAC address table.
+- clear mac address-table dynamic: Remove all dynamic MAC addresses.
+- clear mac address-table dynamic address (address): Remove the specified
+  dynamic MAC addres.
+- clear mac address-table dynamic interface (interface): Remove all dynamic MAC
+  addresses learned on the specified interface.
+- ping (ip-address): Ping the specified host (ICMP echo/reply).
+* IPv4 Addressing
+- show ip interface (interface): View detailed L3 information about interfaces.
+- show ip interface brief: View a concise summary of interface IP addresses and status.
+- interface (interface): Enter interface config mode for the specified interface.
+- ip address ip-address netmask: Set the interfaces IP Address/netmask.
+- [no] shutdown: Enable/disable the interface.
+* Router and Switch Interfaces
+- show interfaces status
+- sh int status
+- speed ?
+- speed XXX
+- duplex ?
+- duplex (auto) (full) (half)
+- interface range f0/5 - 12
+- description ## description ##
+* Routing Fundamentals & Static Routes
+- show ip route
+- ip route (ip-address) (netmask) (next-hop)
+- ip route (destination address) (netmask) (next-hop)
+- ip route (destination address) (netmask) (exit-interface)
+- ip route (destination address) (netmask) (exit-interface) (next-hop)
+* VLANs
+- show vlan brief
+- interface range (g1/0-3)
+- switchport mode access
+- switchport access vlan 10
+- switchport mode trunk
+- switchport trunk encapsulation dot1q
+- show interfaces trunk
+- switchport trunk allowed vlan 10,30
+- switchport trunk native vlan 1001
+- interface g0/0.10
+- encapsulation dot1q
+- ip address 192.168.1.1 255.255.255.0
+- default interface g0/0
+- ip routing (enables L3/IP routing on switch)
+- interface g0/1
+- no switchport (changes interface from switchport to ip routing port)
+- ip address ip netmask
+- ip route 0.0.0.0 0.0.0.0 interface ip
+- interface vlan10
+- ip address 192.168.1.62 255.255.255.192
+- no shutdown
+* Dynamic Trunking Protocol and Vlan Trunking Protocol
+* Spanning Tree, Rapid Spanning Tree
+* EtherChannel
+* Dynamic Routing, OSPF
+* First Hop Redundancy Protocol
+* IPv6 Addressing and Routing
+* Standard and Extended Access Control Lists
