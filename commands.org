@@ -152,3 +152,21 @@
   - Configure VTP transparent mode
 - vtp version <version number>
   - Set VTP version
+- do show interface (int) switchport
+* Spanning Tree
+- show spanning-tree
+  - Display STP status and port roles
+- show spanning-tree vlan 1
+  - Display STP details for VLAN 1
+- show spanning-tree detail
+  - Display detailed STP statistics and events
+- show spanning-tree summary
+  - Display STP mode and configuration summary
+- show spanning-tree root
+  - Display root bridge information.
+- show spanning-tree interface g0/1
+  - Display interface STP information.
+- spanning-tree vlan 10 root primary
+  - Make switch preferred Root Bridge.
+- spanning-tree vlan 10 root secondary
+  - Configure backup root bridge.
