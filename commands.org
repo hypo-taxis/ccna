@@ -1,80 +1,154 @@
-#+Commands
+#+Commands:
 * IOS CLI
-- enable: Enter privileged EXEC mode.
-- disable: Return to user EXEC mode.
-- reload: Reboot the device.
-- show running-config: View the running-config.
-- show startup-config: View the startup-config.
-- write: Save device configuration.
-- write memory: Save device configuration.
-- copy running-config startup-config: Save device configuration.
-- write erase: Erase startup config.
-- erase startup-config: Erase startup config.
-- erase nvram: Erase startup config.
-- show (command) include (string): Limit show command to output lines that
-  include the specified string.
-- hostname (name): Set the devices hostname.
-- enable password (password): Configure an unhashed enable password.
-- enable secret (password): Configure a hashed enable secret.
-- service password-encryption: Encrypt passwords in the configuration with type
-  7 encryption.
-- exit: Return to the previous level in the IOS CLI hierarchy.
-- end: Return to privileged EXEC mode from any configuration mode.
+- enable
+  - Enter privileged EXEC mode.
+- disable
+  - Return to user EXEC mode.
+- reload
+  - Reboot device.
+- show running-config
+  - Display active configuration.
+- show startup-config
+  - Display saved configuration.
+- write
+  - Save running configuration.
+- write memory
+  - Save running configuration.
+- copy running-config startup-config
+  - Save running configuration.
+- write erase
+  - Erase startup configuration.
+- erase startup-config
+  - Erase startup configuration.
+- erase nvram
+  - Erase startup configuration.
+- show (command) include (string)
+  - Filter output for matching lines.
+- hostname (name)
+  - Set device hostname.
+- enable password (password)
+  - Configure unhashed enable password.
+- enable secret (password)
+  - Configure hashed enable password.
+- service password-encryption
+  - Encrypt plaintext passwords using type 7.
+- exit
+  - Return to previous CLI level.
+- end
+  - Return to privileged EXEC mode.
 * Ethernet LAN Switching
-- show mac address-table: View the switches MAC address table.
-- clear mac address-table dynamic: Remove all dynamic MAC addresses.
-- clear mac address-table dynamic address (address): Remove the specified
-  dynamic MAC addres.
-- clear mac address-table dynamic interface (interface): Remove all dynamic MAC
-  addresses learned on the specified interface.
-- ping (ip-address): Ping the specified host (ICMP echo/reply).
+- show mac address-table
+  - Display MAC address table.
+- clear mac address-table dynamic
+  - Remove all dynamic MAC entries.
+- clear mac address-table dynamic address (address)
+  - Remove specified dynamic MAC entry.
+- clear mac address-table dynamic interface (interface)
+  - Remove dynamic MAC entries on interface.
+- ping (ip-address)
+  - Send ICMP echo requests.
 * IPv4 Addressing
-- show ip interface (interface): View detailed L3 information about interfaces.
-- show ip interface brief: View a concise summary of interface IP addresses and status.
-- interface (interface): Enter interface config mode for the specified interface.
-- ip address ip-address netmask: Set the interfaces IP Address/netmask.
-- [no] shutdown: Enable/disable the interface.
+- show ip interface (interface)
+  - Display detailed interface IP information.
+- show ip interface brief
+  - Display interface IP addresses and status.
+- interface (interface)
+  - Enter interface configuration mode.
+- ip address ip-address netmask
+  - Assign interface IP address and subnet mask.
+- [no] shutdown
+  - Disable/enable interface.
 * Router and Switch Interfaces
 - show interfaces status
+  - Display interface status summary.
 - sh int status
+  - Display interface status summary.
 - speed ?
+  - Display available speed options.
 - speed XXX
+  - Set interface speed.
 - duplex ?
+  - Display available duplex options.
 - duplex (auto) (full) (half)
+  - Set interface duplex mode.
 - interface range f0/5 - 12
+  - Select multiple interfaces.
 - description ## description ##
+  - Set interface description.
 * Routing Fundamentals & Static Routes
 - show ip route
+  - Display routing table.
 - ip route (ip-address) (netmask) (next-hop)
+  - Configure static route via next-hop.
 - ip route (destination address) (netmask) (next-hop)
+  - Configure static route via next-hop.
 - ip route (destination address) (netmask) (exit-interface)
+  - Configure static route via exit interface.
 - ip route (destination address) (netmask) (exit-interface) (next-hop)
+  - Configure fully specified static route.
 * VLANs
 - show vlan brief
+  - Display VLAN summary.
 - interface range (g1/0-3)
+  - Select multiple interfaces.
 - switchport mode access
+  - Configure access port mode.
 - switchport access vlan 10
+  - Assign port to VLAN 10.
 - switchport mode trunk
+  - Configure trunk port mode.
 - switchport trunk encapsulation dot1q
+  - Set 802.1Q trunk encapsulation.
 - show interfaces trunk
+  - Display trunk interfaces and settings.
 - switchport trunk allowed vlan 10,30
+  - Allow VLANs 10 and 30 on trunk.
 - switchport trunk native vlan 1001
+  - Set native VLAN to 1001.
 - interface g0/0.10
+  - Enter subinterface configuration mode.
 - encapsulation dot1q
+  - Configure 802.1Q encapsulation.
 - ip address 192.168.1.1 255.255.255.0
+  - Assign subinterface IP address and mask.
 - default interface g0/0
-- ip routing (enables L3/IP routing on switch)
+  - Reset interface to default configuration.
+- ip routing
+  - Enable Layer 3 routing on switch.
 - interface g0/1
-- no switchport (changes interface from switchport to ip routing port)
+  - Enter interface configuration mode.
+- no switchport
+  - Convert switchport to routed port.
 - ip address ip netmask
+  - Assign interface IP address and mask.
 - ip route 0.0.0.0 0.0.0.0 interface ip
+  - Configure default static route.
 - interface vlan10
+  - Enter VLAN 10 interface configuration.
 - ip address 192.168.1.62 255.255.255.192
+  - Assign SVI IP address and mask.
 - no shutdown
-* Dynamic Trunking Protocol and Vlan Trunking Protocol
-* Spanning Tree, Rapid Spanning Tree
-* EtherChannel
-* Dynamic Routing, OSPF
-* First Hop Redundancy Protocol
-* IPv6 Addressing and Routing
-* Standard and Extended Access Control Lists
+  - Enable interface.
+* Dynamic Trunking Protocol and VLAN Trunking Protocol
+- switchport mode ?
+  - Display available switchport modes.
+- switchport mode dynamic ?
+  - Display dynamic trunking options.
+- switchport mode dynamic desirable
+  - Actively negotiate trunk formation.
+- switchport mode dynamic auto
+  - Passively negotiate trunk formation.
+- switchport nonegotiate
+  - Disable DTP negotiation.
+- switchport mode access
+  - Force access port mode.
+- switchport trunk encapsulation negotiate
+  - Negotiate trunk encapsulation type.
+- show vtp status
+  - Display VTP configuration and status
+- vtp mode client
+  - Configure VTP client mode
+- vtp mode transparent
+  - Configure VTP transparent mode
+- vtp version <version number>
+  - Set VTP version
