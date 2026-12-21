@@ -184,6 +184,37 @@
   - Configure secondary Root Bridge for VLAN 1
 - spanning-tree vlan 1 ?
   - Display available VLAN 1 STP options
+** STP Toolkit
+*** PortFast
+- spanning-tree portfast trunk
+- spanning-tree portfast default
+- spanning-tree portfast edge trunk
+- spanning-tree portfast edge default
+*** BPDU Guard
+- interface [interface]
+- spanning-tree bpduguard enable
+- spanning-tree portfast bpduguard default
+- do show spanning-tree interface [interface] detail
+- show errdisable recovery
+- errdisable recovery cause [cause]
+  - Enable ErrDisable Recovery for ports disabled by a particular cause. 
+*** BPDU Filter
+- spanning-tree bpdufilter enable
+  - The port will not send BPDUs.
+  - The port will ignore BPDUs.
+  - Effectively disables STP on the port. 
+- spanning-tree portfast [edge] bpdufilter default
+  - Will be activated on all PortFast enabled ports.
+    - You can use spanning-tree bpdufilter disable to disable it on specific
+      ports.
+  - The port will not send BPDUs.
+  - If the port receives a BPDU, PortFast and BPDU Filter are disabled, and it
+    operates as a normal STP port. 
+*** Root Guard
+- (config-if)# spanning-tree guard root
+  - enable Root Guard on a port. Cannot be enabled by default in global config
+    mode. 
+*** Loop Guard 
 
 * Day 1 - Networking Devices
 ** What is a network.
@@ -1333,7 +1364,22 @@ d) If passing the Target IP reaches 256, increase the octect before it by one
 - spanning-tree portfast bpduguard default
   - enables BPDU guard on all portfast enabled interfaces
 ** BPDU Filter
-- Stops a port from sending BPDUs or processing received BPDUs.
+- A switchport connected to an end host continues sending BPDUs every 2 seconds. 
+  - Irrespective of whether PortFast and/or BPDU Guard are enabled.
+- If the port doesn't connected to a switch, sending BPDUs is unnneccessary and
+  undesireable for a couple of reasons:
+  - Sending BPDUs uses bandwidth and processing power on the switch.
+  - BPDUs contain information about the LANs STP topology. 
+- BPDU filters solves this by preventing a port from sending BPDUs or processing
+  received BPDUs.
+- Only enable BPDU Filter by default (global config)
+- Guard and Filter can be enabled on the same port at the same time.
+- IF BPDU Filter is enabled in global config mode and the port receives a BPDU:
+  - BPDU Filter will be disabled.
+  - BPDU Guard will be triggered (and err-disable the device).
+- If BPDU Filter is enabled in interface config mode and the port receives a BPDU:
+  - The BPDU will be ignored
+  - BPDU Guard will not be triggered. 
 ** Root Guard/Loop Guard
 - Root Guard: IF you enable root guard on an interface, even if it receives a
   superior BPDU on an interface, the switch will not accept the new switch as
@@ -1353,6 +1399,70 @@ d) If passing the Target IP reaches 256, increase the octect before it by one
 - do show spanning-tree
 - spanning-tree vlan 1 root secondary
 - spanning-tree vlan 1 ?
+** Portfast Summary
+- When a host connects to a switch port, by default it takes thirty seconds
+  before the port can send/receive data.
+- PortFast allows a switchport to immediately enter the STP forwarding state.
+- It can be configured in two ways: Interface config, and global config.
+- PortFast should not be configured on ports connected to switches, as this can
+  cause temporary L2 loops.
+- You can enable portfast on a trunk port with spanning-tree portfast [edge]
+  trunk
+** BPDU Guard/Filter Summary
+- PortFast should only be enabled on ports connected to non-swtich devices that
+  don't send BPDUs.
+  - A PortFast-enabled port still sends BPDUs and will operate like a regular
+    STP port if it receives BPDUs from a neighbor. 
+  - If an end user carelessly connects a switch to a port meant for end hosts,
+    it could affect the STP topology.
+- BPDU Guard protects the network from unauthorized switches being connected to
+  ports intended for end hosts.
+  - If the port receives a BPDU, it enters the error-disabled state, effectively
+    disabling the port.  
+  - Per-port: #spanning-tree bpduguard enable
+  - Default: spanning-tree portfast [edge] bpduguard default
+    - Enables BPDU Guard on all PortFast-enabled ports.
+    - Use spanning-tree bpduguard disable to disable it on specific ports. 
+- An err-disabled port can be re-enabled in two ways:
+  1. Manual: shutdown and no shutdown
+  2. Automatic: ErrDisable Recovery
+     - errdisable recovery cause bpdu guard
+  - In either case, make sure you fix the underlying problem that cause the port
+    to be err-disabled. 
+- BPDU Filter prevents a port from sending BPDUs.
+  - Unlike BPDU Guard, it does not disable the port if it receives a BPDU.
+  - Per-port: spanning-tree bpdufilter enable
+    - The port will ignore BPDUs. 
+  - Default: spanning-tree portfast [edge] bpdufilter default 
+    - Enables BPDU Filter on all PortFast enabled ports.
+    - If the port receives a BPDU, Portfast and BPDU Filter are disabled, and it
+      operates as a normal STP port.
+    - Use spanning-tree bpdufilter disable to disable on specific ports. 
+** Root Guard 
+- Prevents a port from becoming a Root Port by disabling it if superior BPDUs
+  are received, thereby enforcing current root bridge. 
+- Protects the network from loops by disabling a port if it unexpectedly stops
+  receiving BPDUs, ensuring it does not mistakenly enter the Forwarding state. 
+- STP Prevents loops by electing a root bridge and ensuring that each other
+  switch has only one valid path to reach it.
+- When considering which switch to select as the root bridge include:
+  - Optimal traffic flow
+    - Minimize latency
+    - Minimize congestion
+  - Stability and Reliability
+- Whenin your own LAN, you can easily control the root bridge by setting its
+  priority to 0, but there are cases where you might connect your LAN to other
+  switches outside of your direction control. 
+- Even if your set your root bridges priority to 0, its role can be taken by
+  another switch with a lower MAC Address. 
+- Root Guard can be configured to protect your STP topology by preventing your
+  switches from accepting superior BPDUs from switches outside of your control. 
+- If you want to ensure that the root bridge remains in your LAN, configure Root Guard on the port connected to switches outside of your control. 
+  - spanning-tree guard root 
+- If a Root Guard-enabled port receives a BPDU, it will enter the Root Inconsistent state, disabling it.
+- If the port stops receiving superior BPDUs it will automatically recover.
+** Loop Guard 
+  
 * Day 22 - Rapid Spanning Tree Protocol
 * Day 23 - EtherChannel
 * Day 24 - Dynamic Routing
