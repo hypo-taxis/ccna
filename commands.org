@@ -170,3 +170,18 @@
   - Make switch preferred Root Bridge.
 - spanning-tree vlan 10 root secondary
   - Configure backup root bridge.
+- spanning-tree portfast
+  - Enable PortFast on interface
+- spanning-tree portfast default
+  - Enable PortFast on access ports by default
+- spanning-tree mode ?
+  - Display available STP modes
+  - mst/pvst/rapid-pvst
+- spanning-tree vlan 1 root primary
+  - Configure primary Root Bridge for VLAN 1
+- do show spanning-tree
+  - Display STP status from config mode
+- spanning-tree vlan 1 root secondary
+  - Configure secondary Root Bridge for VLAN 1
+- spanning-tree vlan 1 ?
+  - Display available VLAN 1 STP options

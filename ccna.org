@@ -1065,16 +1065,101 @@ d) If passing the Target IP reaches 256, increase the octect before it by one
 - List and Learning are transitional states passed when an interface is
   activated, or when a blocking port must transition to a forwarding state to a
   change in network topology.
+- Switches only forward BPDUs from designated ports.
 *** Blocking (Stable)
 - Non-designated ports are in a blocking state.
-- Interfaces in a blocking state are disabled to prevent loops, do not send/receive regular network traffic, do not forward STP BPDUs, or learn MAC Addresses.
+- Interfaces in a blocking state are disabled to prevent loops, do not
+  send/receive regular network traffic, do not forward STP BPDUs, or learn MAC
+  Addresses.
 *** Listening (Transitional)
-- Interfaces with designated or root roles enter the listening state, which is fifteen seconds long by default as determined by the forward delay time.
-- Interfaces in a listening state do not send/receive regular network traffic, will only forward or receive STP BPDUs, and does not learn MAC Addresses from regular traffic arriving on an interface.
+- Interfaces with designated or root roles enter the listening state, which is
+  fifteen seconds long by default as determined by the forward delay time.
+- Interfaces in a listening state do not send/receive regular network traffic,
+  will only forward or receive STP BPDUs, and does not learn MAC Addresses from
+  regular traffic arriving on an interface.
 *** Learning (Transitional)
-- Interfaces in a learning state do not send/receive regular network traffic, only send and receive STP BPDUs, and learn MAC Addresses from regular traffic arriving on an interface.
+- Interfaces in a learning state do not send/receive regular network traffic,
+  only send and receive STP BPDUs, and learn MAC Addresses from regular traffic
+  arriving on an interface.
 *** Forwarding (Stable)
-- Root and designated ports in a forwarding state will operate as normal, sending and receiving regular network traffic, sending and receiving STP BPDUs, and learning MAC Addresses.
+- Root and designated ports in a forwarding state will operate as normal,
+  sending and receiving regular network traffic, sending and receiving STP
+  BPDUs, and learning MAC Addresses.
+| STP Port State | Send/Receive BPDUs | Frame Forwarding | MAC Learning | Stable/Transitional |
+|----------------+--------------------+------------------+--------------+---------------------|
+| Blocking       | NO/YES             | NO               | NO           | Stable              |
+| Listening      | YES/YES            | NO               | NO           | Transitional        |
+| Learning       | YES/YES            | NO               | YES          | Transitional        |
+| Forwarding     | YES/YES            | YES              | YES          | Stable              |
+| Disabled       | NO/NO              | NO               | NO           | Stable              |
+** STP Timers
+*** Hello
+- Purpose: How often the root bridge sends hello BPDUs
+- Duration: 2 seconds
+*** Forward Delay
+- Purpose: How long the switch will stay in the listening and learning states.
+  Each state is 15 seconds, for a total of 30 seconds.
+- Duration: 15 seconds.
+*** Max Age
+- Purpose: How long an interface will wait after ceasing to receive Hello BPDUs
+  to change the STP topology.
+- Duration: 20 seconds.
+*** Other Details
+- If another BPDU is received BEFORE MAX AGE TIMER counts down to 0, the TIME
+  will RESET to 20 Seconds and no changes will occur.
+- If another BPDU is not received, the MAX AGE TIMER counts down to 0 and the
+  SWITCH will re-evaluate it’s STP choices, including ROOT BRIDGE, LOCAL ROOT,
+  DESIGNATED, and NON-DESIGNATED PORTS.
+- If a NON-DESIGNATED PORT is selected to become a DESIGNATED or ROOT PORT, it
+  will transition from the BLOCKING state to the LISTENING state (15 Seconds),
+  LEARNING state (15 Seconds), and then finally the FORWARDING state.
+  - It can take 50 seconds for a blocking interface to transition to forwarding.
+- These timers and transitional states are to ensure against the accidental
+  creation of loops by interfaces moving to forwarding states too soon.
+- A FORWARDING interface can move DIRECTLY to a BLOCKING state (there is no
+  worry about creating a loop)
+- A BLOCKING interface can NOT move DIRECTLY to a FORWARDING state. It MUST go
+  through the LISTENING and LEARNING states first!
+** STP BPDU
+- PVST+ (Per VLAN Spanning Tree Plus) uses the MAC Address: 01:00:0C:CC:CD
+- PVST = Only ISL Trunk Encapsulation
+- PVST+ Supports 802.1Q
+- Regular STP Uses the MAC Address: 01:80:C2:00:00:00
+- The STP Timers on the root bridge determine all STP timers for the entire network.
+** STP OPTIONAL FEATURES (STP TOOLKIT)
+*** PORTFAST:
+- Can be Enabled on INTERFACES which are connected to END HOSTS
+- PORTFAST allows a PORT to move immediately to the FORWARDING state, bypassing
+  LISTENING and LEARNING. If used, it MUST be ENABLED only on PORTS connected to
+  END HOSTS. If ENABLED on a PORT connected to another SWITCH, it could cause a
+  LAYER 2 LOOP.
+- interface g0/2
+- spanning-tree portfast
+- You can also enable portfast with the following command: spanning-tree portfast default
+** BPDU Guard
+- If an interface with BPDU Guard enabled receives a BDPU from another switch,
+  the interface will be shut down to prevent loops from forming.
+- select interface
+- spanning-tree bpduguard enable
+- spanning-tree portfast bpduguard default
+  - enables BPDU guard on all portfast enabled interfaces
+** Root Guard/Loop Guard
+- Root Guard: IF you enable root guard on an interface, even if it receives a
+  superior BPDU on an interface, the switch will not accept the new switch as
+  the root bridge. The interface will be disabled.
+- Loop Guard: IF you enable loop guard on an interface, even if the interface stop receiving BPDUs, it will not start forwarding. The interface will be disabled.
+** STP Configuration
+- Modern Cisco Switches run rapid-pvst by default.
+- The "spanning-tree vlan root primary" command sets the STP priority to 24576.
+  If another switch already has a priority number lower than 24576, it sets this
+  switches 4096 less than the other switches priority number.
+- The "spanning-tree vlan root secondary" sets the STP priority to 28672.
+- spanning-tree mode ?
+  - mst/pvst/rapid-pvst
+- spanning-tree vlan 1 root primary
+- do show spanning-tree
+- spanning-tree vlan 1 root secondary
+- spanning-tree vlan 1 ?
 * Day 22 - Rapid Spanning Tree Protocol
 * Day 23 - EtherChannel
 * Day 24 - Dynamic Routing
