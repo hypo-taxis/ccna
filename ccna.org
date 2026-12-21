@@ -1,3 +1,189 @@
+* IOS CLI
+- enable
+  - Enter privileged EXEC mode.
+- disable
+  - Return to user EXEC mode.
+- reload
+  - Reboot device.
+- show running-config
+  - Display active configuration.
+- show startup-config
+  - Display saved configuration.
+- write
+  - Save running configuration.
+- write memory
+  - Save running configuration.
+- copy running-config startup-config
+  - Save running configuration.
+- write erase
+  - Erase startup configuration.
+- erase startup-config
+  - Erase startup configuration.
+- erase nvram
+  - Erase startup configuration.
+- show (command) include (string)
+  - Filter output for matching lines.
+- hostname (name)
+  - Set device hostname.
+- enable password (password)
+  - Configure unhashed enable password.
+- enable secret (password)
+  - Configure hashed enable password.
+- service password-encryption
+  - Encrypt plaintext passwords using type 7.
+- exit
+  - Return to previous CLI level.
+- end
+  - Return to privileged EXEC mode.
+* Ethernet LAN Switching
+- show mac address-table
+  - Display MAC address table.
+- clear mac address-table dynamic
+  - Remove all dynamic MAC entries.
+- clear mac address-table dynamic address (address)
+  - Remove specified dynamic MAC entry.
+- clear mac address-table dynamic interface (interface)
+  - Remove dynamic MAC entries on interface.
+- ping (ip-address)
+  - Send ICMP echo requests.
+* IPv4 Addressing
+- show ip interface (interface)
+  - Display detailed interface IP information.
+- show ip interface brief
+  - Display interface IP addresses and status.
+- interface (interface)
+  - Enter interface configuration mode.
+- ip address ip-address netmask
+  - Assign interface IP address and subnet mask.
+- [no] shutdown
+  - Disable/enable interface.
+* Router and Switch Interfaces
+- show interfaces status
+  - Display interface status summary.
+- sh int status
+  - Display interface status summary.
+- speed ?
+  - Display available speed options.
+- speed XXX
+  - Set interface speed.
+- duplex ?
+  - Display available duplex options.
+- duplex (auto) (full) (half)
+  - Set interface duplex mode.
+- interface range f0/5 - 12
+  - Select multiple interfaces.
+- description ## description ##
+  - Set interface description.
+* Routing Fundamentals & Static Routes
+- show ip route
+  - Display routing table.
+- ip route (ip-address) (netmask) (next-hop)
+  - Configure static route via next-hop.
+- ip route (destination address) (netmask) (next-hop)
+  - Configure static route via next-hop.
+- ip route (destination address) (netmask) (exit-interface)
+  - Configure static route via exit interface.
+- ip route (destination address) (netmask) (exit-interface) (next-hop)
+  - Configure fully specified static route.
+* VLANs
+- show vlan brief
+  - Display VLAN summary.
+- interface range (g1/0-3)
+  - Select multiple interfaces.
+- switchport mode access
+  - Configure access port mode.
+- switchport access vlan 10
+  - Assign port to VLAN 10.
+- switchport mode trunk
+  - Configure trunk port mode.
+- switchport trunk encapsulation dot1q
+  - Set 802.1Q trunk encapsulation.
+- show interfaces trunk
+  - Display trunk interfaces and settings.
+- switchport trunk allowed vlan 10,30
+  - Allow VLANs 10 and 30 on trunk.
+- switchport trunk native vlan 1001
+  - Set native VLAN to 1001.
+- interface g0/0.10
+  - Enter subinterface configuration mode.
+- encapsulation dot1q
+  - Configure 802.1Q encapsulation.
+- ip address 192.168.1.1 255.255.255.0
+  - Assign subinterface IP address and mask.
+- default interface g0/0
+  - Reset interface to default configuration.
+- ip routing
+  - Enable Layer 3 routing on switch.
+- interface g0/1
+  - Enter interface configuration mode.
+- no switchport
+  - Convert switchport to routed port.
+- ip address ip netmask
+  - Assign interface IP address and mask.
+- ip route 0.0.0.0 0.0.0.0 interface ip
+  - Configure default static route.
+- interface vlan10
+  - Enter VLAN 10 interface configuration.
+- ip address 192.168.1.62 255.255.255.192
+  - Assign SVI IP address and mask.
+- no shutdown
+  - Enable interface.
+* Dynamic Trunking Protocol and VLAN Trunking Protocol
+- switchport mode ?
+  - Display available switchport modes.
+- switchport mode dynamic ?
+  - Display dynamic trunking options.
+- switchport mode dynamic desirable
+  - Actively negotiate trunk formation.
+- switchport mode dynamic auto
+  - Passively negotiate trunk formation.
+- switchport nonegotiate
+  - Disable DTP negotiation.
+- switchport mode access
+  - Force access port mode.
+- switchport trunk encapsulation negotiate
+  - Negotiate trunk encapsulation type.
+- show vtp status
+  - Display VTP configuration and status
+- vtp mode client
+  - Configure VTP client mode
+- vtp mode transparent
+  - Configure VTP transparent mode
+- vtp version <version number>
+  - Set VTP version
+- do show interface (int) switchport
+* Spanning Tree
+- show spanning-tree
+  - Display STP status and port roles
+- show spanning-tree vlan 1
+  - Display STP details for VLAN 1
+- show spanning-tree detail
+  - Display detailed STP statistics and events
+- show spanning-tree summary
+  - Display STP mode and configuration summary
+- show spanning-tree root
+  - Display root bridge information.
+- show spanning-tree interface g0/1
+  - Display interface STP information.
+- spanning-tree vlan 10 root primary
+  - Make switch preferred Root Bridge.
+- spanning-tree vlan 10 root secondary
+  - Configure backup root bridge.
+- spanning-tree portfast
+  - Enable PortFast on interface
+- spanning-tree portfast default
+  - Enable PortFast on access ports by default
+- spanning-tree mode ?
+  - Display available STP modes
+- spanning-tree vlan 1 root primary
+  - Configure primary Root Bridge for VLAN 1
+- do show spanning-tree
+  - Display STP status from config mode
+- spanning-tree vlan 1 root secondary
+  - Configure secondary Root Bridge for VLAN 1
+- spanning-tree vlan 1 ?
+  - Display available VLAN 1 STP options
+
 * Day 1 - Networking Devices
 ** What is a network.
 - A network is a digital telecommunications network that allows nodes to share resources.
@@ -1139,15 +1325,21 @@ d) If passing the Target IP reaches 256, increase the octect before it by one
 ** BPDU Guard
 - If an interface with BPDU Guard enabled receives a BDPU from another switch,
   the interface will be shut down to prevent loops from forming.
+- Automatically disables a port if it receives a DPDU, protecting the STP
+  topology by preventing unauthorized devices from becoming part of the network.
 - select interface
 - spanning-tree bpduguard enable
 - spanning-tree portfast bpduguard default
   - enables BPDU guard on all portfast enabled interfaces
+** BPDU Filter
+- Stops a port from sending BPDUs or processing received BPDUs.
 ** Root Guard/Loop Guard
 - Root Guard: IF you enable root guard on an interface, even if it receives a
   superior BPDU on an interface, the switch will not accept the new switch as
   the root bridge. The interface will be disabled.
-- Loop Guard: IF you enable loop guard on an interface, even if the interface stop receiving BPDUs, it will not start forwarding. The interface will be disabled.
+- Loop Guard: IF you enable loop guard on an interface, even if the interface
+  stop receiving BPDUs, it will not start forwarding. The interface will be
+  disabled.
 ** STP Configuration
 - Modern Cisco Switches run rapid-pvst by default.
 - The "spanning-tree vlan root primary" command sets the STP priority to 24576.
