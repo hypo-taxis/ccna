@@ -1,4 +1,5 @@
-* IOS CLI
+* Commands
+** IOS CLI
 - enable
   - Enter privileged EXEC mode.
 - disable
@@ -35,7 +36,7 @@
   - Return to previous CLI level.
 - end
   - Return to privileged EXEC mode.
-* Ethernet LAN Switching
+** Ethernet LAN Switching
 - show mac address-table
   - Display MAC address table.
 - clear mac address-table dynamic
@@ -46,7 +47,7 @@
   - Remove dynamic MAC entries on interface.
 - ping (ip-address)
   - Send ICMP echo requests.
-* IPv4 Addressing
+** IPv4 Addressing
 - show ip interface (interface)
   - Display detailed interface IP information.
 - show ip interface brief
@@ -57,7 +58,7 @@
   - Assign interface IP address and subnet mask.
 - [no] shutdown
   - Disable/enable interface.
-* Router and Switch Interfaces
+** Router and Switch Interfaces
 - show interfaces status
   - Display interface status summary.
 - sh int status
@@ -74,7 +75,7 @@
   - Select multiple interfaces.
 - description ## description ##
   - Set interface description.
-* Routing Fundamentals & Static Routes
+** Routing Fundamentals & Static Routes
 - show ip route
   - Display routing table.
 - ip route (ip-address) (netmask) (next-hop)
@@ -85,7 +86,7 @@
   - Configure static route via exit interface.
 - ip route (destination address) (netmask) (exit-interface) (next-hop)
   - Configure fully specified static route.
-* VLANs
+** VLANs
 - show vlan brief
   - Display VLAN summary.
 - interface range (g1/0-3)
@@ -128,7 +129,7 @@
   - Assign SVI IP address and mask.
 - no shutdown
   - Enable interface.
-* Dynamic Trunking Protocol and VLAN Trunking Protocol
+** Dynamic Trunking Protocol and VLAN Trunking Protocol
 - switchport mode ?
   - Display available switchport modes.
 - switchport mode dynamic ?
@@ -152,7 +153,7 @@
 - vtp version <version number>
   - Set VTP version
 - do show interface (int) switchport
-* Spanning Tree
+** Spanning Tree
 - show spanning-tree
   - Display STP status and port roles
 - show spanning-tree vlan 1
