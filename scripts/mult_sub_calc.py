@@ -73,4 +73,3 @@ def subnet_calculator():
 
 # Run program
 subnet_calculator()
-
