@@ -170,6 +170,7 @@
   - Make switch preferred Root Bridge.
 - spanning-tree vlan 10 root secondary
   - Configure backup root bridge.
+- spanning-tree vlan 10 cost [value]
 - spanning-tree portfast
   - Enable PortFast on interface
 - spanning-tree portfast default
@@ -215,10 +216,25 @@
   - enable Root Guard on a port. Cannot be enabled by default in global config
     mode. 
 *** Loop Guard 
+- spanning-tree guard loop
+  - Enable Loop Guard in interface config. 
+- spanning-tree loopboard default
+  - Enables loopguard by default in Global Config. 
+- spanning-tree guard none
+  - Disable Loop Guard on specific ports. 
 
+** RSTP
+- do show spanning-tree
+- spanning-tree mode rapid-pvst
+- spanning-tree link-type point-to-point
+- spanning-tree link-type shared 
+** Etherchannel
+- show etherchannel load-balance
+- port-channel load-balance ?
 * Day 1 - Networking Devices
 ** What is a network.
-- A network is a digital telecommunications network that allows nodes to share resources.
+- A network is a digital telecommunications network that allows nodes to share
+  resources.
 - Client: Device that accesses a service made available by a server.
 - Server: Device that provides functions or services for clients.
   - Note: The same device can be a client in some situations and a server in others.
@@ -1462,9 +1478,162 @@ d) If passing the Target IP reaches 256, increase the octect before it by one
 - If a Root Guard-enabled port receives a BPDU, it will enter the Root Inconsistent state, disabling it.
 - If the port stops receiving superior BPDUs it will automatically recover.
 ** Loop Guard 
-  
+- Protects the network from loops by disabling a port if it unexpectedly stop
+  receiving BPDUs, ensuring it does not mistakenly enter the Forwarding state. 
+- A unidirectional link is a network link where data transmission occurs only in
+  one direction. They are typically causes by L1 issues like damaged cables or
+  faulty connectors or transceivers.
+- Unidirectional links are more common with fiber than UTP. Fiber uses two
+  cables, if one if damaged, it can disrupt data flow in one direction while
+  they other remains unaffected. 
+- If a device fails to detect a physical problem, it could result in a
+  unidirectional link. 
+- Loop Guard can be enabled per port, or by default, and should be enabled on
+  root and non-designated ports (ports that are supposed to receive BPDUs).
+- Loop Guard and Root Guard are mutually exclusive. 
 * Day 22 - Rapid Spanning Tree Protocol
+** Description
+- All switches running Rapid STP send their own BPDUs every "hello" time (2 seconds).
+- Switches age the BPDU information more quickly.
+  - In Classic STP, a switch waits ten "hello" intervals (twenty seconds).
+  - In RAPID STP, a switch considers a neighbor lost if it misses 3 BPDUs (6
+    seconds). It will then flush all MAC Addresses learned on that interface. 
+- RSTP Distinguishes between three link types: Edge, Point-To-Point, and Shared Edge Ports.
+  - Edge Ports:
+    - Connected to end hosts.
+    - Because there is no risk of creating a loop they can move straight to the forwarding state without negotiation.
+    - They function like a classic STP port with portfast enabled. (#spanning-tree portfast)
+    - spanning-tree portfast
+  - Point-To-Point:
+    - Connect directly to another switch.
+    - Function in Full-Duplex.
+    - Should be detected automatically and doesn't require configuration.
+    - spanning-tree link-type point-to-point 
+  - Shared Ports:
+    - Connect to another switch or switches via a hub.
+    - Function in half-duplex.
+    - Does not need configuration, should be detected. 
+    - spanning-tree link-type shared 
+** Versions
+*** IEEE
+- Spanning Tree Protocol (802.1D):
+  - Original STP
+  - All VLANS share one STP instance.
+  - Cannot load balance.
+- Rapid Spanning Tree Protocol (802.1w)
+  - Much faster at converging/adapting to network changes that 802.1D.
+  - All VLANs share one STP instance.
+  - Cannot load balance.
+- Multiple Spanning Tree Protocol (802.1s)
+  - Uses modified RSTP mechanics.
+  - Can group multiple VLans into different instances for load balancing.
+*** Cisco
+- Per VLAN Spanning Tree Plus (PVST+)
+  - Cisco upgrade to 802.1D
+  - Each VLAN has own STP instance.
+  - Can load balance by blocking different ports in each VLAN.
+- Rapid Per-VLAN Spanning Tree Plus (Rapid PVST+)
+  - Ciscos upgrade to 802.1w
+  - Each VLAN has own STP instance.
+  - Can load balance by blocking different ports in each VLAN.
+*** Notes:
+- We are only concerned with 802.1w for most use cases.
+- MSTP (802.1s) is more useful for very large networks.
+- RSTP is not a time-based spanning-tree algorithm like 802.1D. Therefore, RSTP
+  offers an improvement over the 30 seconds or more 802.1D takes to move a link
+  to forwarding. The heart of the protocol is a new bridge-bridge handshake
+  mechanism which allows ports to move direction to forwarding.
+** Similarities
+- RSTP serves the same purpose as STP, blocking specific PORTS to prevent LAYER 2 LOOPS.
+- RSTP elects a ROOT BRIDGE with the same rules as STP
+- RSTP elects ROOT PORTS with the same rules as STP
+- RSTP elects DESIGNATED PORTS with the same rules as STP
+** Port Costs
+| Speed    | STP Cost | RSTP Cost |
+|----------+----------+-----------|
+| 10 Mbps  |      100 | 2,000,000 |
+| 100 Mbps |       19 | 200,000   |
+| 1 Gbps   |        4 | 20,000    |
+| 10 Gbps  |        2 | 2,000     |
+| 100 Gbps |        x | 200       |
+| 1 Tbps   |        x | 20        |
+** Port States
+- Discarding:
+  - Send/Receive BPDUs: No/Yes 
+  - Frame Forwarding: No 
+  - MAC Address Learning: No 
+  - Stable/Transitional: Stable 
+- Learning:
+  - Send/Receive BPDUs: Yes/Yes 
+  - Frame Forwarding: No 
+  - MAC Address Learning: Yes 
+  - Stable/Transitional: Transitional 
+- Forwarding:
+  - Send/Receive BPDUs: Yes/Yes 
+  - Frame Forwarding: Yes 
+  - MAC Address Learning: Yes 
+  - Stable/Transitional Stable 
+** RSTP Roles 
+- Root Port role is unchanged.
+  - The port that is closest to the root bridge becomes the root port for the switch.
+  - The root bridge is the only switch that doesn't have a root port.
+- The Designated Port role remains unchaged.
+  - The port on a segment (collision domain) that sends the best BPDUs is the
+    segments designated port. One per segment. 
+- The Non-Designated Port role is split into two separate roles in RSTP:
+  - Alternate Port
+  - Backup Port
+*** Alternate Port
+- The RSTP Alternate Port Role is a discarding port that receives a superior BPDU from another switch.
+- It is the same as a blocking port in classic STP.
+  - An alternate port functions as a backup to the Root Port.
+  - If the Root Port fails, the switch immediately best its best alternate port to forwarding.
+  - This immediate move to forwarding functions like the classic STP optional feature called UplinkFast. Because it is built into RSTP, you do not need to activate UplinkFast when using RSTP/Rapid PVST+
+- BackboneFast is another STP optional feature built into RSTP.
+  - BackboneFast allows a switch to expire the Max Age Timers on an interface and rapidly forward superior BPDUs.
+*** Backup Port 
+- The RSTP Backup Port Role is a discarding port that receives a superior BPDU from another interface on the same switch.
+- This only happens when two interfaces are connected in the same collision domain.
+- Hubs are not used in modern networks, so you will probably not encounter an RSTP backup port.
+- Functions as backup for a designated port.
+- The interface with the lowest Port ID is selected as the Designated Port and the other will be the backup port. 
 * Day 23 - EtherChannel
+** What Is?
+- Ehterchannel allows you to group multiple physical interfaces into a group
+  which operates as a single logical interface. 
+  - L2 Etherchannel: Grouped Switch Ports.
+  - L3 Etherchannel: Group Routed Ports. 
+    - All of which operate as a single interface which is assigned an IP
+      Address. 
+- When the bandwidth of the interfaces connected to end hosts is greater than
+  the bandwidth of the connection to the distribution switch(es), this is called
+  Oversubscription.  
+  - Spanning Tree will disable all but one interface when connecting switches
+    through multiple links. Other links will be unused unless the active link
+    fails. 
+- Traffic is load-balanced among the physical interfaces.
+** Load Balancing
+- Load-balances based on "flows." 
+- a "flow" is a communication between two nodes in the network.
+- Frames in the same flow will be forwarded using the same physical interface.
+- If frames in the same flow were forwarded using different physical interfaces,
+  some frames may arrive at their destination out of sequence.
+- Interface Selection Calculation inputs can be changed:
+  - Possible inputs: Source MAC, Dest MAC, Source and Dest MAC, Source IP, Dest
+    IP, Source and Dest IP. 
+** Configuration
+- Three Methods
+- Port Aggregation Protocol (PAgP)
+  - Cisco proprietary.
+  - Dynamically negotiates the creation/maintenance of the Etherchannel.
+- Link Aggregation Control Protocol (LACP)
+  - Industry Standard (IEEE 802.3ad)
+  - Dynamically negotiates the creation/maintenance of the Etherchannel.
+- Static EtherChannel
+  - Interfaces are statically configured. 
+- Up to 8 interfaces can be formed into a single EtherChannel. LACP allows up to
+  16 but only 8 will be active, with the other 8 in standby mode, waiting for an
+  active interface to fail. 
 * Day 24 - Dynamic Routing
 * Day 25 RIP & EIGRP
 * Day 26 - OSPF (Part 1)
