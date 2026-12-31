@@ -1,1 +1,41 @@
 * Day 31 - IPv6 (Part 1)
+[[docview:../ccna_jit_notes.pdf::205][PDF · 205–211]]
+** Address Format
+- An IPv6 address contains 128 bits written as eight groups of four hexadecimal digits. Each digit represents four bits.
+- In canonical text use lowercase hex and drop leading zeros in each group.
+  Compress the longest run of at least two zero groups with =::= once.
+  Choose the leftmost run on a tie. A single zero group remains =0=.
+  See the [[docview:../ccna_jit_notes.pdf::219][correction on page 219]].
+- 2001:0db8:0000:0000:0000:0000:0000:0001 becomes 2001:db8::1.
+** Prefixes and Interfaces
+- A /64 leaves 64 bits for the interface ID. The prefix of 2001:db8:1:2::5/64 is 2001:db8:1:2::/64.
+- Use =ipv6 unicast-routing= for forwarding, =ipv6 address 2001:db8:1:2::1/64= on the interface and =show ipv6 interface brief= to verify.
+** Split an enterprise /48 into /64 LANs
+#+begin_example
+2001:0db8:1234 : 000a : 0000:0000:0000:0001
+|<-- 48 bits ->|  16  |<---- 64 bits ---->|
+ global prefix  subnet    interface ID
+#+end_example
+The 16 subnet bits give 65,536 /64 prefixes. Here subnet 10 is hexadecimal
+a, giving 2001:db8:1234:a::/64. To expand the address, count the five
+explicit groups in 2001:db8:1234:a::1 and insert three zero groups.
+
+** IPv6 forwarding and ICMPv6
+:PROPERTIES:
+:CUSTOM_ID: lab-22
+:END:
+IPv6 has a fixed 40-byte base header. Next Header identifies another extension or the upper-layer protocol. Routers decrement Hop Limit. An oversized packet triggers ICMPv6 Packet Too Big, allowing the sender to reduce size or use a Fragment header.
+*** R1 on an Ethernet LAN
+#+begin_example
+configure terminal
+ipv6 unicast-routing
+interface g0/1
+ ipv6 address 2001:db8:10::1/64
+ ipv6 address fe80::1 link-local
+ no shutdown
+end
+show ipv6 interface brief
+show ipv6 interface g0/1
+#+end_example
+Expect a solicited-node membership ending in FF02::1:FF00:1. Both addresses share the low 24 bits.
+[[file:../ccna_agent_copy.org::#ios-22][Command functions]]

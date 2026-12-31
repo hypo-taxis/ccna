@@ -1,1 +1,40 @@
 * Day 43 - FTP & TFTP
+[[docview:../ccna_jit_notes.pdf::294][PDF · 294–301]]
+** Trivial File Transfer Protocol
+- TFTP sends the initial request to UDP 69. The server selects a transfer port for the rest of the exchange.
+- Data blocks are numbered and acknowledged. A timeout triggers retransmission. TFTP has no built-in login or encryption.
+** File Transfer Protocol
+- FTP uses TCP 21 for control. In active mode the server opens the data connection from TCP 20. In passive mode the client connects to a server-selected port.
+- FTP supports login and directory operations. Standard FTP sends credentials and data in clear text.
+** IOS File Systems
+- Use =show file systems= and =dir flash:= to check storage. =copy tftp: flash:= prompts for the server and filenames. Verify the copied file before changing boot settings.
+** Which endpoint opens the connection?
+#+begin_example
+FTP control    client:51000  ---- TCP ---->  server:21
+Active data    client:51001  <--- TCP -----  server:20
+Passive data   client:51002  ---- TCP ---->  server:50010
+
+TFTP read      client:51003  ---- RRQ ---->  server:69
+               client:51003  <--- DATA 1 --  server:50011
+               client:51003  ---- ACK 1 -->  server:50011
+#+end_example
+High ports here are examples. An active FTP transfer needs a new inbound
+connection at the client. A TFTP capture switches to the server's transfer
+identifier after the initial request. A filter showing only UDP 69 misses
+the data blocks.
+
+** TFTP and FTP transfers
+:PROPERTIES:
+:CUSTOM_ID: lab-34
+:END:
+A TFTP read request (RRQ) starts a download. A write request (WRQ) starts an upload. DATA and ACK alternate until a short final block, possibly zero bytes. FTP keeps the command channel open while a separate data channel handles RETR or STOR. SFTP is an SSH subsystem. FTPS protects FTP with TLS.
+*** Use separate harmless test files on isolated lab servers
+#+begin_example
+show file systems
+dir flash:
+copy tftp: flash:
+copy ftp: flash:
+dir flash:
+#+end_example
+Use unique destination names. Compare file sizes with the source and check a trusted digest before using software images. Keep secrets and real configurations off cleartext services.
+[[file:../ccna_agent_copy.org::#ios-34][Command functions]]

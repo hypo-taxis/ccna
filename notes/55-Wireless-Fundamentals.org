@@ -1,1 +1,50 @@
 * Day 55 - Wireless Fundamentals
+[[docview:../ccna_jit_notes.pdf::382][PDF · 382–390]]
+** Radio Frequency
+- Absorption reduces signal strength. Reflection bounces a wave off a surface. Refraction changes its direction as it enters a different medium.
+- Diffraction bends waves around obstacles. Scattering sends parts of a signal in several directions.
+** Channels
+- Wi-Fi divides frequency bands into channels. In the 2.4 GHz band, channels 1, 6 and 11 are common non-overlapping choices with 20 MHz channels.
+- Wireless stations use CSMA/CA to reduce collisions on the shared medium.
+** Service Sets
+- An IBSS connects stations directly. An infrastructure BSS uses an AP. Its BSSID identifies the individual basic service set.
+- An ESS connects multiple BSSs through a distribution system. Clients can roam between APs advertising the same SSID.
+** Plan channels for one ESS
+Frequency counts cycles per second. Period is the reciprocal of frequency.
+Amplitude describes wave strength. In comparable conditions 2.4 GHz tends
+to reach farther through obstacles, while 5 GHz offers more channel choices.
+
+#+begin_example
+         channel 1        channel 6        channel 11
+           AP1              AP2               AP3
+            |                |                 |
+            +------ distribution system -------+
+        BSSID A          BSSID B           BSSID C
+                   same SSID and VLAN
+#+end_example
+Coverage should overlap enough for roaming. Separate nearby APs in
+frequency where possible. Two clients using different BSSIDs on the same
+channel can still contend for airtime.
+
+| IEEE amendment | Bands commonly associated with it | Recognition cue |
+|----------------+-----------------------------------+-----------------|
+| 802.11b        | 2.4 GHz                           | Up to 11 Mbps   |
+| 802.11a / g    | 5 GHz / 2.4 GHz respectively      | Up to 54 Mbps   |
+| 802.11n        | 2.4 and 5 GHz                     | Wi-Fi 4, HT     |
+| 802.11ac       | 5 GHz                             | Wi-Fi 5, VHT    |
+| 802.11ax       | 2.4 and 5 GHz, 6 GHz with 6E      | Wi-Fi 6 family  |
+
+** Extend the wired network
+#+begin_example
+Wired LAN -- root AP ))) wireless backhaul ((( mesh AP ))) client
+Wired LAN -- AP      ))) wireless link     ((( workgroup bridge -- wired PC
+#+end_example
+The root AP (RAP) has a wired uplink. A mesh AP (MAP) can relay through
+other MAPs. A single-radio repeater consumes airtime receiving and then
+retransmitting on the same channel. Directional outdoor bridges can link
+two buildings or several sites to one central site.
+
+** 802.11 frame exchange
+- Management frames advertise and establish a BSS. A client listens for beacons or sends Probe Requests, exchanges authentication frames and associates with an AP. Enterprise credential checks can follow association.
+- Before sending data, a station senses the medium, waits the required interval and counts down a random backoff during idle slots. It freezes the counter while the channel is busy. Missing a unicast ACK normally triggers a retry with an increased contention window.
+- Control frames include ACK, RTS and CTS. RTS/CTS can reserve airtime for hidden stations via the duration field. Data frames carry the client payload. WMM gives voice, video, best effort and background different contention parameters.

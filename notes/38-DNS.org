@@ -1,1 +1,41 @@
 * Day 38 - DNS
+[[docview:../ccna_jit_notes.pdf::258][PDF · 258–264]]
+** Name Resolution
+- A resolver asks a DNS server for the address associated with a domain name. Cached answers can be reused until their TTL expires.
+- An A record maps a name to IPv4, AAAA maps it to IPv6 and CNAME points an alias to another name.
+- DNS normally uses UDP 53 for queries. TCP 53 can carry larger responses and zone transfers.
+** Cisco IOS
+- =ip name-server 10.0.0.53= identifies a DNS server. =ip domain lookup= enables name resolution.
+- =ip host R1 10.0.0.1= creates a local mapping. Check static and cached entries with =show hosts=.
+** Separate DNS resolution from connectivity
+#+begin_example
+Client -- recursive query --> Resolver -- cache hit --> answer
+                                 |
+                                 +-- miss --> root         (TLD referral)
+                                          --> TLD          (zone referral)
+                                          --> authority    (record and TTL)
+#+end_example
+- A hosts file or local cache can supply an answer before any DNS packet
+  leaves the client. Windows =ipconfig /displaydns= shows cached entries.
+  =ipconfig /flushdns= clears the local resolver cache.
+- Query the configured server with =nslookup web.lab.example 10.0.0.53=.
+  The lab server needs a matching record. Compare the result with IOS
+  =show hosts=. A static =ip host= entry is local to that IOS device.
+
+** DNS client and cache
+:PROPERTIES:
+:CUSTOM_ID: lab-29
+:END:
+A stub resolver asks a recursive server for a complete answer. On a cold cache the server follows root, TLD and authoritative referrals. NS identifies authoritative servers, MX selects mail exchangers and PTR supports reverse lookup. A truncated UDP response can cause a TCP retry.
+*** Router with a lab DNS server hosting web.lab.example
+#+begin_example
+configure terminal
+ip domain lookup
+ip name-server 10.0.0.53
+ip host R1 10.0.0.1
+end
+ping web.lab.example
+show hosts
+#+end_example
+If ping prints an IP but receives no replies, the name lookup succeeded. Check ICMP policy and return routing separately.
+[[file:../ccna_agent_copy.org::#ios-29][Command functions]]

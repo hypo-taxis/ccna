@@ -1,1 +1,51 @@
 * Day 50 - DHCP Snooping
+[[docview:../ccna_jit_notes.pdf::343][PDF · 343–348]]
+** Trusted and Untrusted Ports
+- DHCP snooping filters DHCP messages at Layer 2. Server messages such as Offer and ACK are dropped when received on untrusted ports.
+- Ports are untrusted by default. Trust the path toward the legitimate server. Leave client-facing ports untrusted.
+** Configuration and Bindings
+- Enable =ip dhcp snooping= globally and =ip dhcp snooping vlan 10= for the VLAN. Apply =ip dhcp snooping trust= to the appropriate uplink.
+- The binding table records MAC address, IP address, lease, VLAN and interface. Verify with =show ip dhcp snooping binding=.
+- Limit requests on client ports with =ip dhcp snooping limit rate=. Exceeding the configured rate can put a port into err-disabled state.
+** Follow a binding from DHCP to ARP inspection
+#+begin_example
+PC --- F0/1 [SW1] G0/1 ----- legitimate DHCP server or relay
+       untrusted  trusted
+       Discover  ------------------------>
+                 <----------------- Offer
+       Request   ------------------------>
+                 <------------------- ACK     learn binding
+
+MAC                IP               VLAN   Port
+00:11:22:33:44:66  192.168.10.21     10   F0/1
+#+end_example
+- On an untrusted ingress, discard server messages including NAK. With
+  MAC verification enabled, compare the client hardware address in a
+  Discover or Request with the frame source. Check Release and Decline
+  against the recorded client binding.
+- On a multi-switch path, a downstream switch may already have inserted
+  option 82. Check how the next switch handles relay information on an
+  untrusted ingress before changing any trust settings.
+
+** DHCP snooping trust boundary
+:PROPERTIES:
+:CUSTOM_ID: lab-41
+:END:
+A switch tracks the client request on the access port and learns the lease from the returning ACK. Option 82 can supply circuit and remote identifiers. Confirm relay and server support for inserted information. Trust only the port leading to the legitimate server or controlled relay.
+*** VLAN 10 clients on F0/1, server path on G0/1
+#+begin_example
+configure terminal
+interface g0/1
+ ip dhcp snooping trust
+ exit
+interface f0/1
+ ip dhcp snooping limit rate 15
+ exit
+ip dhcp snooping vlan 10
+ip dhcp snooping
+end
+show ip dhcp snooping
+show ip dhcp snooping binding
+#+end_example
+Renew a client lease. A missing binding can indicate a static client, an earlier lease or a reply that bypassed this switch.
+[[file:../ccna_agent_copy.org::#ios-41][Command functions]]

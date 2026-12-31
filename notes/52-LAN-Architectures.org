@@ -1,1 +1,36 @@
 * Day 52 - LAN Architectures
+[[docview:../ccna_jit_notes.pdf::355][PDF · 355–360]]
+** Campus LANs
+- Access switches connect end devices. The distribution layer aggregates access switches, routes between VLANs and applies policies.
+- A three-tier design adds a high-speed core between distribution blocks. A two-tier design combines distribution and core functions in a collapsed core.
+** Spine and Leaf
+- Servers connect to leaf switches. Every leaf connects to every spine. A packet between different leaves crosses one spine.
+- Multiple equal-cost paths support load balancing and redundancy. Adding a leaf provides more access ports.
+** SOHO
+- A small office or home office often uses one device as a router, switch, wireless AP and firewall.
+** Trace traffic through the campus and data center
+#+begin_example
+Two-tier campus                       Three-tier campus
+    Collapsed core                            Core
+       /       \                           /        \
+  Access A   Access B              Distribution A  Distribution B
+     |          |                    /      \         /      \
+    PCs        APs                Access  Access   Access  Access
+
+Two-spine fabric
+          Spine 1          Spine 2
+             |  \          /  |
+             |    \      /    |
+             |      \  /      |
+             |      /  \      |
+             |    /      \    |
+             |  /          \  |
+           Leaf A          Leaf B
+             |                |
+          Server A         Server B
+#+end_example
+The diagonal links cross without a junction. In this fabric there are no
+leaf-to-leaf or spine-to-spine links. East-west traffic from server A to B
+can cross either spine. Two servers on leaf A can communicate on that leaf.
+North-south traffic enters or leaves the data center. Adding a spine can
+increase bandwidth between leaves when every leaf connects to it.

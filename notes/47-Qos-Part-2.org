@@ -1,1 +1,52 @@
-* Day 47 - Qos (Part 2)
+* Day 47 - QoS (Part 2)
+[[docview:../ccna_jit_notes.pdf::321][PDF · 321–328]]
+** Classification and Marking
+- Classification identifies traffic. Marking records its class so downstream devices can apply the appropriate treatment.
+- CoS uses three bits in the 802.1Q tag. DSCP uses six bits in the IP header. Default forwarding is 0 and expedited forwarding (EF) is 46.
+- At the trust boundary, decide which incoming markings to accept and which to rewrite.
+** Congestion Management
+- CBWFQ assigns bandwidth to traffic classes. Low latency queuing (LLQ) adds a strict priority queue for delay-sensitive traffic such as voice.
+- Shaping buffers excess traffic and sends it later. Policing drops or remarks traffic that exceeds the configured rate.
+** Decode a marking before choosing a queue
+#+begin_example
+802.1Q tag    [ TPID 16 ][ PCP 3 | DEI 1 | VLAN ID 12 ]
+IP DS field              [     DSCP 6    | ECN 2      ]
+
+                             +-- voice priority queue --+
+packets --> classify/mark ---+-- video queue -----------+--> scheduler --> WAN
+                             +-- default queue ---------+
+#+end_example
+- A phone commonly marks signaling PCP 3 and media PCP 5. Removing the
+  VLAN tag removes PCP. DSCP travels in the IP header across routed hops
+  unless a policy changes it.
+- Class Selector CSx has value 8x. Assured Forwarding AFxy has value
+  8x + 2y, with class x from 1 to 4 and drop precedence y from 1 to 3.
+  AF41 is 34 and AF43 is 38. Within class 4, AF43 is more likely to be
+  dropped during congestion. Queue scheduling depends on local policy.
+- The course examples use EF for voice, AF4x for interactive video, AF3x
+  for streaming and DF for best effort. A priority limit protects other
+  queues from starvation during congestion.
+
+** QoS classification and LLQ
+:PROPERTIES:
+:CUSTOM_ID: lab-38
+:END:
+On a router supporting Modular QoS CLI, trust EF only after classification at a controlled boundary. A class map selects traffic. A policy map assigns queue behavior. An output service policy attaches the scheduler to the bottleneck.
+*** Router WAN egress
+#+begin_example
+configure terminal
+class-map match-any VOICE
+ match dscp ef
+ exit
+policy-map WAN
+ class VOICE
+  priority percent 10
+  exit
+ exit
+interface g0/0
+ service-policy output WAN
+end
+show policy-map interface g0/0
+#+end_example
+Generate marked voice traffic and compare VOICE with class-default. On a 10 Mbps scheduling reference, 10 percent corresponds to 1 Mbps.
+[[file:../ccna_agent_copy.org::#ios-38][Command functions]]

@@ -1,1 +1,50 @@
 * Day 30 - TCP & UDP
+[[docview:../ccna_jit_notes.pdf::197][PDF · 197–204]]
+** Layer 4 Ports
+- Source and destination ports identify the applications in a session. Clients usually choose ephemeral source ports.
+- Well-known ports range from 0 to 1023, registered ports from 1024 to 49151 and dynamic ports from 49152 to 65535.
+** Transmission Control Protocol
+- TCP establishes a session with SYN → SYN/ACK → ACK. Sequence numbers track bytes. The acknowledgment number indicates the next byte expected.
+- TCP retransmits missing data and uses a receive window for flow control. FIN and ACK messages close the session.
+** User Datagram Protocol
+- UDP has an 8-byte header and sends datagrams without a handshake. Applications handle any required acknowledgments or retransmissions.
+- SSH uses TCP 22, HTTP uses TCP 80 and DHCP uses UDP 67/68. DNS can use both UDP and TCP 53.
+** TCP sequence space
+#+begin_example
+Client :51000                                      Server :443
+    |---- SYN      seq=100 ---------------------------->|
+    |<--- SYN,ACK  seq=500 ack=101 ---------------------|
+    |---- ACK      seq=101 ack=501 -------------------->|
+    |---- 100 data bytes, seq=101 through 200 --------->|
+    |<--- ACK      seq=501 ack=201 ---------------------|
+    |---- FIN,ACK  seq=201 ack=501 -------------------->|
+    |<--- ACK      seq=501 ack=202 ---------------------|
+    |<--- FIN,ACK  seq=501 ack=202 ---------------------|
+    |---- ACK      seq=202 ack=502 -------------------->|
+#+end_example
+Each direction has its own sequence space. SYN and FIN consume one number
+each. A pure ACK consumes none. The two sides can finish at different times.
+
+** Common port numbers
+| Transport | Service and port                                                 |
+|-----------+------------------------------------------------------------------|
+| TCP       | FTP active data 20, FTP control 21, SSH 22, Telnet 23, SMTP 25   |
+| TCP       | HTTP 80, POP3 110, HTTPS 443                                     |
+| UDP       | DHCP server 67, DHCP client 68, TFTP initial request 69, NTP 123 |
+| UDP       | SNMP agent 161, SNMP notifications 162, traditional syslog 514   |
+| Both      | DNS 53                                                           |
+
+** TCP, UDP and socket state
+:PROPERTIES:
+:CUSTOM_ID: lab-21
+:END:
+A TCP flow is identified by source and destination IPs and ports plus protocol. SYN consumes one sequence number. Sending bytes 101 through 200 produces ACK 201 if the receiver has every earlier byte. The receive window protects receiver buffers. The congestion window limits outstanding data based on network feedback. RST aborts a connection.
+
+UDP preserves message boundaries. A DNS resolver can retry after timeout. RTP carries media timestamps and sequence numbers over UDP, while RTCP reports loss and jitter. RTP here means Real-time Transport Protocol.
+*** Router with a live SSH session and DNS configured
+#+begin_example
+show tcp brief all
+show udp
+#+end_example
+Compare TCP ESTAB with a listening socket. UDP has no comparable handshake state. Day 35 uses both port types in a traffic policy.
+[[file:../ccna_agent_copy.org::#ios-21][Command functions]]

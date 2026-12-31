@@ -1,1 +1,109 @@
-* Day 29 - First Hop Redundancy Protcols
+* Day 29 - First Hop Redundancy Protocols
+[[docview:../ccna_jit_notes.pdf::190][PDF · 190–196]]
+** Virtual Default Gateway
+- Hosts use a virtual IP as their default gateway. The active router answers ARP requests with a virtual MAC address.
+- If the active router fails, the standby takes over the virtual addresses. Hosts keep the same gateway settings.
+** HSRP, VRRP and GLBP
+- Cisco HSRP uses active and standby routers. The highest priority wins, with the highest IP address breaking a tie. Default priority is 100.
+- =standby 1 ip 192.168.10.1= sets group 1's virtual IP. =standby 1 preempt= allows a higher-priority router to reclaim the active role.
+- VRRP is an open standard with master and backup roles. Cisco GLBP distributes hosts among multiple forwarders using different virtual MAC addresses.
+** What changes when a gateway fails?
+#+begin_example
+                      +-- R1 .2 (active)  ---- upstream
+Host -- VLAN 10 -- SW1|
+                      +-- R2 .3 (standby) ---- upstream
+       Default gateway 192.168.10.1, HSRP group 1
+#+end_example
+R2 takes over the virtual MAC and can announce it with gratuitous ARP.
+SW1 relearns the port for that MAC. The host continues using the same
+virtual IP and MAC. Preemption determines whether a returning R1 can
+reclaim the active role.
+
+| IPv4 protocol | Virtual MAC for group 1 | Forwarding roles             |
+|---------------+-------------------------+------------------------------|
+| HSRPv1        | 0000.0c07.ac01          | One active per group         |
+| HSRPv2        | 0000.0c9f.f001          | One active per group         |
+| VRRP          | 0000.5e00.0101          | One master per group         |
+| GLBP          | 0007.b400.0101          | Example for AVF 1 of up to 4 |
+
+Encode the group in hexadecimal. VRRP group 200 ends in 01c8. HSRP and
+VRRP can distribute work by choosing different active gateways per VLAN.
+
+** HSRP gateway
+:PROPERTIES:
+:CUSTOM_ID: lab-18
+:END:
+HSRPv1 sends UDP 1985 Hellos to 224.0.0.2. The standby takes over after the active hold timer expires. HSRPv2 uses 224.0.0.102 and expands group numbering.
+
+Use one protocol at a time. Connect G0/1 on both routers to the same VLAN with real addresses 192.168.10.2 and .3/24. Hosts use .1. Provide upstream routes on both routers.
+*** R1
+#+begin_example
+configure terminal
+interface g0/1
+ standby 1 ip 192.168.10.1
+ standby 1 priority 110
+ standby 1 preempt
+end
+#+end_example
+*** R2
+#+begin_example
+configure terminal
+interface g0/1
+ standby 1 ip 192.168.10.1
+end
+show standby brief
+#+end_example
+Check that R1 is the active. Disconnect its LAN link in the lab and observe R2 take over. Loss of an upstream path alone may require tracking to change the election.
+[[file:../ccna_agent_copy.org::#ios-18][Command functions]]
+** VRRP gateway
+:PROPERTIES:
+:CUSTOM_ID: lab-19
+:END:
+VRRPv2 uses IP protocol 112 to 224.0.0.18. The master advertises periodically. Backups compute a master-down interval from priority and advertisement timing. The address owner has priority 255. VRRPv3 also supports IPv6.
+
+Use one protocol at a time. Connect G0/1 on both routers to the same VLAN with real addresses 192.168.10.2 and .3/24. Hosts use .1. Provide upstream routes on both routers.
+*** R1
+#+begin_example
+configure terminal
+interface g0/1
+ vrrp 1 ip 192.168.10.1
+ vrrp 1 priority 110
+ vrrp 1 preempt
+end
+#+end_example
+*** R2
+#+begin_example
+configure terminal
+interface g0/1
+ vrrp 1 ip 192.168.10.1
+end
+show vrrp brief
+#+end_example
+Check that R1 is the master. Disconnect its LAN link in the lab and observe R2 take over. Loss of an upstream path alone may require tracking to change the election.
+[[file:../ccna_agent_copy.org::#ios-19][Command functions]]
+** GLBP gateway
+:PROPERTIES:
+:CUSTOM_ID: lab-20
+:END:
+GLBP uses UDP 3222 to 224.0.0.102. The active virtual gateway answers ARP with different virtual MACs. Active virtual forwarders each handle one of those MACs. A surviving forwarder can take over another MAC.
+
+Use one protocol at a time. Connect G0/1 on both routers to the same VLAN with real addresses 192.168.10.2 and .3/24. Hosts use .1. Provide upstream routes on both routers.
+*** R1
+#+begin_example
+configure terminal
+interface g0/1
+ glbp 1 ip 192.168.10.1
+ glbp 1 priority 110
+ glbp 1 preempt
+end
+#+end_example
+*** R2
+#+begin_example
+configure terminal
+interface g0/1
+ glbp 1 ip 192.168.10.1
+end
+show glbp brief
+#+end_example
+Check that R1 is the active virtual gateway. Disconnect its LAN link in the lab and observe R2 take over. Loss of an upstream path alone may require tracking to change the election.
+[[file:../ccna_agent_copy.org::#ios-20][Command functions]]

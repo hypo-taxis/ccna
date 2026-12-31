@@ -1,1 +1,79 @@
 * Day 53 - WAN Architectures
+[[docview:../ccna_jit_notes.pdf::361][PDF · 361–369]]
+** Connecting Sites
+- A leased line provides a dedicated point-to-point connection. MPLS forwards traffic across a provider network using labels.
+- Customer edge (CE) routers connect to provider edge (PE) routers. Provider (P) routers carry traffic within the provider network.
+** Internet Access
+- DSL uses telephone wiring and cable Internet uses coaxial cable. Multiple links protect against link failure. Multiple providers also reduce dependence on one ISP.
+** VPNs
+- A site-to-site VPN connects networks. A remote-access VPN connects an individual user to a private network.
+- IPsec protects traffic across an untrusted network. GRE can carry multicast inside a tunnel. GRE alone provides no encryption.
+- DMVPN allows spokes to establish direct tunnels dynamically instead of sending all intersite traffic through the hub.
+** Who peers with whom across MPLS?
+#+begin_example
+Site A       |        Service provider         |       Site B
+ CE-A ------- PE-A -------- P -------- PE-B -------- CE-B
+              push         swap       deliver
+
+L3 VPN       CE-A <-> PE-A             PE-B <-> CE-B
+L2 VPN       CE-A <---------------------------> CE-B
+#+end_example
+In the routed service, each CE exchanges routes with its local PE. In the
+point-to-point Layer 2 service, the provider extends a segment between
+sites. CE routers can share a subnet and form a routing adjacency directly.
+Customer separation in the provider network does not by itself encrypt data.
+
+** Choose independent paths
+| Internet edge   | Providers | Links in the course design |
+|-----------------+-----------+----------------------------|
+| Single-homed    |         1 | One                        |
+| Dual-homed      |         1 | Two to one ISP             |
+| Multihomed      |         2 | One per ISP                |
+| Dual-multihomed |         2 | Two per ISP                |
+
+Two circuits in the same conduit can fail together. Trace the physical
+path as well as the provider name when assessing redundancy.
+
+** PPP framing and negotiation
+:PROPERTIES:
+:CUSTOM_ID: lab-43
+:END:
+PPP encapsulates network packets on a point-to-point link. LCP sends Configure-Request, Ack, Nak or Reject to negotiate link options. Optional PAP sends credentials in cleartext. CHAP uses a challenge and response. Network Control Protocols follow authentication. IPCP negotiates IPv4 parameters and IPv6CP negotiates IPv6 interface identifiers. PPPoE adds discovery (PADI, PADO, PADR, PADS) before the session.
+*** R1 on a clocked serial link
+#+begin_example
+configure terminal
+interface serial0/0/0
+ encapsulation ppp
+ ip address 10.0.12.1 255.255.255.252
+ no shutdown
+end
+show interfaces serial0/0/0
+#+end_example
+Use 10.0.12.2/30 on R2 with matching PPP encapsulation. Check for LCP Open and IPCP before testing IPv4. This basic lab omits optional authentication.
+[[file:../ccna_agent_copy.org::#ios-43][Command functions]]
+** GRE, IPsec and DMVPN
+:PROPERTIES:
+:CUSTOM_ID: lab-44
+:END:
+GRE wraps a passenger packet in a GRE header and an outer IP header (protocol 47). The underlay routes the outer packet. The far endpoint removes those headers. Keep the route to the remote tunnel endpoint independent of the tunnel.
+*** R1 with routed underlay endpoints 192.0.2.1 and 198.51.100.2
+#+begin_example
+configure terminal
+interface tunnel 0
+ ip address 10.255.0.1 255.255.255.252
+ tunnel source 192.0.2.1
+ tunnel destination 198.51.100.2
+ tunnel mode gre ip
+end
+show interfaces tunnel 0
+ping 10.255.0.2
+#+end_example
+On R2 reverse the outer addresses and use 10.255.0.2/30 inside. A tunnel can show up even when the peer is unreachable.
+*** Protection and dynamic peers
+- IKEv2 negotiates an IKE security association, authenticates peers and establishes Child SAs. ESP provides integrity and can encrypt payloads. AH provides authentication and integrity without confidentiality. Tunnel mode protects an inner packet. Transport mode retains the original IP header. NAT traversal commonly encapsulates ESP over UDP 4500.
+- DMVPN combines multipoint GRE with NHRP registration and resolution. A spoke asks the hub for another spoke’s underlay address before direct forwarding. IPsec can protect those tunnels. The GRE lab itself is unencrypted.
+[[file:../ccna_agent_copy.org::#ios-44][Command functions]]
+
+** MPLS forwarding
+- A provider edge classifies a packet and pushes a label. Transit routers swap labels. The penultimate router can pop the outer label before delivery to the egress edge. LDP can distribute transport labels along IGP paths.
+- In a Layer 3 VPN, MP-BGP advertises customer routes and VPN labels between provider edges. The outer label reaches the edge and the inner label identifies the VPN forwarding context. VRFs keep customer routes separate.

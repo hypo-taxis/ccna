@@ -1,1 +1,56 @@
 * Day 26 - OSPF (Part 1)
+[[docview:../ccna_jit_notes.pdf::169][PDF · 169–174]]
+** Open Shortest Path First
+- OSPF routers exchange link-state advertisements (LSAs). Together the LSAs form the link-state database (LSDB).
+- Each router runs Dijkstra's shortest path first algorithm with itself as the root.
+** Areas
+- Routers in the same area maintain the same area LSDB after convergence. Splitting a large network into areas limits flooding and SPF calculations.
+- Area 0 is the backbone. An area border router (ABR) connects areas. An AS boundary router (ASBR) imports external routes.
+** Configuration
+- Use =router ospf 1= to start process 1. The process ID is locally significant.
+- =network 10.0.0.0 0.0.0.255 area 0= enables OSPF on interfaces whose addresses match the range.
+- A passive interface advertises its connected network without sending Hellos to end hosts.
+** Area boundaries and router IDs
+#+begin_example
+       Area 1                Area 0                Area 2
+  R1 ----------- ABR1 -------- R2 -------- ABR2 ----------- R3
+    intra-area         backbone transit        remote prefix
+#+end_example
+- Each ABR keeps a separate LSDB per attached area. R1 sees an O route
+  for a learned intra-area prefix and O IA for a prefix across the backbone.
+  Links in one subnet must agree on the area.
+- When IOS selects a router ID, it prefers a configured ID, then the highest
+  eligible loopback IPv4 address, then the highest eligible active interface
+  IPv4 address. A loopback can stay up through physical link failures.
+- A topology change triggers flooding. An originator also refreshes its
+  unchanged LSAs periodically, normally every 30 minutes.
+
+** OSPFv2 in area 0
+:PROPERTIES:
+:CUSTOM_ID: lab-15
+:END:
+OSPFv2 runs directly over IP protocol 89. Hellos to 224.0.0.5 discover neighbors. On broadcast networks DROthers send flooding updates toward the DR and BDR at 224.0.0.6. Each router needs a unique 32-bit ID. OSPFv3 uses link-local IPv6 for ordinary adjacencies and separates prefix information from topology.
+*** R1
+#+begin_example
+configure terminal
+router ospf 1
+ router-id 1.1.1.1
+ network 10.0.12.0 0.0.0.3 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+ passive-interface g0/1
+end
+#+end_example
+*** R2
+#+begin_example
+configure terminal
+router ospf 2
+ router-id 2.2.2.2
+ network 10.0.12.0 0.0.0.3 area 0
+ network 192.168.20.0 0.0.0.255 area 0
+ passive-interface g0/1
+end
+show ip ospf neighbor
+show ip route ospf
+#+end_example
+Expect one FULL peer on each router and an O route to the opposite LAN. A network statement selects local interfaces. It cannot create a route to an arbitrary remote prefix.
+[[file:../ccna_agent_copy.org::#ios-15][Command functions]]

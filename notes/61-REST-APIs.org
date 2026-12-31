@@ -1,1 +1,51 @@
 * Day 61 - REST APIs
+[[docview:../ccna_jit_notes.pdf::440][PDF · 440–443]]
+** HTTP Requests
+- An API defines how applications interact. A REST client addresses a resource by URI and sends a method, headers and an optional body.
+- GET reads a resource. POST commonly creates one. PUT replaces a resource, PATCH updates part of it and DELETE removes it.
+- Content-Type identifies the body format. Accept indicates which response formats the client can process.
+** Responses and Statelessness
+- A response includes a status code, headers and sometimes a body. 200 means OK, 201 Created and 204 No Content.
+- 400 indicates a bad request, 401 missing or invalid authentication, 403 forbidden access, 404 a missing resource and 500 a server error.
+- REST is stateless. Each request contains the information needed to process it.
+** Read an HTTP exchange
+#+begin_example
+Client ---- GET /interfaces/G0%2F0 HTTP/1.1 ----> API server
+            Accept: application/json
+
+Client <--- HTTP/1.1 200 OK --------------------- API server
+            Content-Type: application/json
+            Cache-Control: no-store
+
+            {"name":"G0/0","enabled":true}
+#+end_example
+This illustrative API encodes the slash in the interface name as %2F.
+The response instructs caches to discard the representation. A successful
+read can be followed by a PATCH to update one field and another GET to
+verify the result.
+
+- CRUD maps create to POST, read to GET, update to PUT or PATCH and
+  delete to DELETE in a typical resource API.
+- Status families are 1xx informational, 2xx success, 3xx redirection,
+  4xx client error and 5xx server error.
+- REST separates client and server, uses a uniform interface, keeps
+  requests self-contained, defines cache behavior and allows layers
+  such as proxies. Code on demand is optional. A persistent TCP connection
+  can carry many independent requests.
+
+** HTTPS and RESTCONF
+:PROPERTIES:
+:CUSTOM_ID: lab-49
+:END:
+HTTPS establishes a TLS session and verifies server identity before HTTP credentials or data cross the network. RESTCONF exposes YANG data at resource URIs. JSON and XML media types identify the representation. Restrict access to the management network and configure a trusted server certificate.
+*** Supported IOS XE router with local management authentication
+#+begin_example
+configure terminal
+ip http authentication local
+ip http secure-server
+restconf
+end
+show ip http server status
+#+end_example
+From an authorized HTTPS client, request =GET /restconf/data/ietf-interfaces:interfaces= with =Accept: application/yang-data+json= on a server supporting that model. Expect 200 and an interface collection. A 404 warrants checking the module and path. The HTTP request belongs in the client.
+[[file:../ccna_agent_copy.org::#ios-49][Command functions]]

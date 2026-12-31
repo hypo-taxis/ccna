@@ -1,1 +1,43 @@
 * Day 56 - Wireless Architectures
+[[docview:../ccna_jit_notes.pdf::391][PDF · 391–400]]
+** Autonomous and Lightweight APs
+- An autonomous AP is configured individually and bridges traffic locally. A lightweight AP shares responsibilities with a wireless LAN controller (WLC).
+- In a split-MAC design the AP performs time-sensitive radio operations. The WLC handles centralized configuration, policy and roaming.
+** CAPWAP
+- CAPWAP uses UDP 5246 for control and UDP 5247 for data. DTLS protects control traffic. Data encryption is optional.
+- Local mode tunnels client data to the WLC. FlexConnect can switch traffic locally at a branch.
+** Controller Placement
+- A centralized controller serves multiple APs. Other deployments use a cloud-based controller, a controller embedded in a switch or an AP acting as the controller.
+** Follow the client data
+#+begin_example
+Central switching
+  Client ))) AP ===== CAPWAP data over IP ===== WLC -- VLAN 100 -- LAN
+Local switching
+  Client ))) AP --- VLAN 100 --- branch LAN
+             +===== CAPWAP control over IP ==== WLC
+#+end_example
+- A controller can coordinate channel choice, transmit power and roaming.
+  With FlexConnect local switching, the AP's switchport must carry the
+  client VLAN. A cloud-managed AP can also bridge locally while sending
+  management information to a cloud dashboard.
+- On the wireless uplink from a station to a wired server in the same
+  VLAN, the AP is the immediate receiver (RA) and the server is the final
+  destination (DA). The station is both transmitter (TA) and source (SA).
+  A wireless bridge may need four distinct address fields.
+
+** Recognize lightweight AP modes
+| Mode             | Main task                                              |
+|------------------+--------------------------------------------------------|
+| Local            | Serve clients with central switching                   |
+| FlexConnect      | Provide branch WLANs with optional local switching     |
+| Monitor          | Scan radio channels for wireless conditions and rogues |
+| Sniffer          | Send captured 802.11 frames to an analyzer             |
+| Rogue detector   | Correlate wired ARP observations with controller data  |
+| SE-Connect       | Collect RF spectrum information                        |
+| Bridge or mesh   | Build wireless links between sites or APs              |
+| Flex plus bridge | Combine mesh connectivity with local forwarding        |
+
+** CAPWAP join sequence
+- The AP obtains IP connectivity and discovers controllers through a local broadcast, a remembered address, DHCP option 43 or DNS. Discovery responses supply candidates. The AP selects a controller, establishes DTLS and requests to join.
+- After authorization, the AP can download an image, restart and receive configuration. Echo messages monitor the control channel. A successful join demonstrates control connectivity. A client may still fail if the data path or WLAN VLAN is missing.
+- With central switching, follow a client Discover through CAPWAP to the WLC uplink. With local switching, check the branch AP’s wired VLAN instead.

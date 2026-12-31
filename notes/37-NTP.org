@@ -1,1 +1,41 @@
 * Day 37 - NTP
+[[docview:../ccna_jit_notes.pdf::248][PDF · 248–257]]
+** Clock Synchronization
+- Consistent timestamps let you compare log messages across devices. The software clock runs in IOS. The hardware calendar keeps time across reboots.
+- NTP uses UDP 123. A reference clock is stratum 0. A server connected directly to it is stratum 1. Stratum 16 indicates an unsynchronized device.
+** Configuration and Verification
+- =ntp server 10.0.0.1= configures a time source. Use =ntp peer= for symmetric active mode and =ntp master= to serve the local clock.
+- =show ntp associations= identifies the selected peer with an asterisk. =show ntp status= displays synchronization and stratum.
+- =ntp update-calendar= periodically copies synchronized time to the hardware calendar.
+** Follow the time source
+#+begin_example
+Reference clock --> time server --> R1 --> R2
+  stratum 0          stratum 1      2      3
+
+hardware calendar ----- clock read-calendar -----> software clock
+hardware calendar <---- clock update-calendar ---- software clock
+#+end_example
+A client is one stratum farther from the reference than its selected
+source. A reachable loopback on R1 lets R2 keep polling over an alternate
+path if one transit link fails. The =prefer= option favors a suitable
+source. Check the selected peer before relying on the time.
+
+=clock timezone= and =clock summer-time= affect local display. Compare
+timestamps with their UTC offsets when correlating events at two sites.
+
+** NTP client
+:PROPERTIES:
+:CUSTOM_ID: lab-28
+:END:
+Four timestamps record client send, server receive, server send and client receive. Subtracting server processing time from elapsed time estimates round-trip delay. NTP estimates clock offset assuming similar path delays and filters repeated samples before selecting a source.
+*** Router with a reachable time server
+#+begin_example
+configure terminal
+ntp server 10.0.0.1
+end
+show ntp associations
+show ntp status
+show clock detail
+#+end_example
+Allow several polls. Reach 377 in octal means the last eight polls received replies. A reachable server can still be unsynchronized.
+[[file:../ccna_agent_copy.org::#ios-28][Command functions]]

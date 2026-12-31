@@ -1,1 +1,42 @@
 * Day 28 - OSPF (Part 3)
+[[docview:../ccna_jit_notes.pdf::183][PDF · 183–189]]
+** Network Types
+- On broadcast networks, routers elect a designated router (DR) and backup (BDR). DROthers form full adjacencies with both and normally remain 2-Way with one another.
+- Highest interface priority wins, then highest router ID. Priority 0 prevents election. A new router does not displace an existing DR.
+- A point-to-point link has only two routers and needs no DR or BDR.
+** Troubleshooting Adjacencies
+- Check area, subnet, Hello and Dead timers, authentication and unique router IDs. Check for passive interfaces and MTU mismatches if adjacency fails.
+- Use =show ip ospf neighbor= for states and =show ip ospf interface= for timers, cost and network type.
+** LSA Types
+- Type 1 describes a router's links within an area. The DR originates Type 2 for a transit multiaccess network. An ASBR uses Type 5 for external routes.
+** Four routers on one Ethernet segment
+#+begin_example
+          R1 DR       R2 BDR      R3 DROther     R4 DROther
+            |            |            |              |
+       =====+============+============+==============+=====
+#+end_example
+- There are five Full pairs. Only R3 and R4 stay 2-Way with each other.
+  R3 can send an update to 224.0.0.6. R1 floods it to 224.0.0.5.
+- If R1 fails, R2 takes over. The remaining eligible routers elect a new
+  BDR. The returning R1 waits for a later election.
+- On the serial point-to-point example, match HDLC or PPP at both ends.
+  The DCE end supplies clocking on a back-to-back lab cable. Verify line
+  protocol before troubleshooting OSPF.
+
+** OSPF network types and LSAs
+:PROPERTIES:
+:CUSTOM_ID: lab-17
+:END:
+A Type 3 summary from an ABR advertises an interarea prefix. Type 4 describes reachability to an ASBR in another area. A stub area excludes Type 5. An NSSA can originate a Type 7 that an ABR translates to Type 5. The LSU packet is the envelope and can carry multiple LSAs.
+*** Both ends of the Day 26 two-router Ethernet segment
+#+begin_example
+configure terminal
+interface g0/0
+ ip ospf network point-to-point
+end
+show ip ospf neighbor
+show ip ospf database router
+show ip ospf database network
+#+end_example
+After reconvergence, expect FULL/- and no Type 2 for this link. Init suggests one-way Hellos. A persistent ExStart or Exchange warrants comparing interface MTUs and router IDs.
+[[file:../ccna_agent_copy.org::#ios-17][Command functions]]

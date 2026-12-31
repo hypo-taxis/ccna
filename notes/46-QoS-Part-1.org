@@ -1,1 +1,49 @@
 * Day 46 - QoS (Part 1)
+[[docview:../ccna_jit_notes.pdf::315][PDF · 315–320]]
+** Voice VLANs
+- An IP phone contains a three-port switch. One port connects to the access switch, one to a PC and one to the phone itself.
+- The PC sends untagged frames in the access VLAN. The phone tags voice traffic with the voice VLAN ID learned through CDP.
+- Configure the data VLAN with =switchport access vlan 10= and the voice VLAN with =switchport voice vlan 20=.
+** Traffic Quality
+- Bandwidth is link capacity. Delay is travel time, jitter is variation in delay and loss occurs when packets fail to arrive.
+- Voice is sensitive to late packets. A jitter buffer smooths differences in arrival time but adds delay.
+** One cable for power, voice and data
+#+begin_example
+PC ---- untagged ---- [IP phone] ======== F0/1 [PoE switch]
+                        |       voice tagged 20    |
+                        |       data untagged 10   |
+                        +<------- DC power --------+
+                         PD                       PSE
+#+end_example
+The power sourcing equipment (PSE) detects a compatible powered device
+(PD) before supplying normal power. Check the port allocation and switch
+power budget if a phone or AP fails to boot. Power policing can log an
+overdraw or put the port into an error-disabled state.
+
+** Recognize congestion on a voice path
+- The [[docview:../ccna_jit_notes.pdf::319][course targets for interactive voice]] are at most 150 ms one-way
+  delay, 30 ms jitter and 1% loss. A ping reports round-trip time.
+- A FIFO queue serves packets in arrival order. When the queue fills,
+  tail drop discards new arrivals. Many TCP senders may then slow down and
+  speed up together, causing repeated bursts of congestion.
+- Random Early Detection (RED) drops selected packets before the queue
+  fills. Weighted RED can use different thresholds for different markings.
+
+** Voice VLAN and signaling
+:PROPERTIES:
+:CUSTOM_ID: lab-37
+:END:
+A phone can use CDP or LLDP-MED to learn VLAN policy before requesting an address. SIP establishes and ends calls using messages such as INVITE, 200 OK, ACK and BYE. SDP describes codecs and media endpoints. RTP media and RTCP feedback can follow a different path from signaling.
+*** Switch with VLANs 10 and 20 and CDP enabled
+#+begin_example
+configure terminal
+interface f0/1
+ switchport mode access
+ switchport access vlan 10
+ switchport voice vlan 20
+end
+show interfaces f0/1 switchport
+show mac address-table interface f0/1
+#+end_example
+Expect the PC in VLAN 10 and the phone in VLAN 20 after both transmit. Each VLAN needs its own working address configuration.
+[[file:../ccna_agent_copy.org::#ios-37][Command functions]]

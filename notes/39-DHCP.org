@@ -1,1 +1,73 @@
 * Day 39 - DHCP
+[[docview:../ccna_jit_notes.pdf::265][PDF · 265–276]]
+** Address Allocation
+- DHCP supplies a leased IP address, mask, gateway and DNS server. Servers use UDP 67 and clients use UDP 68.
+- Discover → Offer → Request → ACK. The client looks for servers, selects an offer and receives confirmation of the lease.
+- A client normally unicasts a renewal request to its server. If renewal fails, it later broadcasts to reach any available server.
+** Server and Relay
+- Exclude reserved addresses with =ip dhcp excluded-address=. Enter =ip dhcp pool LAN= and configure network, default-router and dns-server.
+- Place =ip helper-address 10.0.0.5= on the client-facing router interface. The relay forwards requests to the remote server and identifies the client's subnet.
+- Check assigned addresses with =show ip dhcp binding=. Use =ip address dhcp= on an interface acting as a client.
+** Follow DORA through a relay
+#+begin_example
+Client UDP 68             Relay 192.168.10.1          Server 10.0.0.5
+   |-- Discover (broadcast) -->|-- giaddr 192.168.10.1 --->|
+   |<--------- Offer ----------|<-- offer from LAN pool ---|
+   |-- Request (broadcast) --->|-- chosen server and IP -->|
+   |<----------- ACK ----------|<-- lease and options -----|
+#+end_example
+The relay and server use UDP 67 between them. The relay can broadcast or
+unicast replies on the client LAN as appropriate. The initial Request
+identifies the chosen offer so other servers can release their offers.
+
+| Option | Meaning           | Example from this lab |
+|--------+-------------------+-----------------------|
+|      1 | Subnet mask       | 255.255.255.0         |
+|      3 | Router            | 192.168.10.1          |
+|      6 | DNS server        | 10.0.0.53             |
+|     51 | Lease duration    | 86400 seconds         |
+|     54 | Server identifier | 10.0.0.5              |
+
+For an existing lease, renewal can go directly from Request to ACK.
+A client sends Release to return a lease or Decline if it detects an
+address conflict. Inspect the client with =ipconfig /all= on Windows.
+
+** DHCPv4 server, relay and client
+:PROPERTIES:
+:CUSTOM_ID: lab-30
+:END:
+Use three devices. The relay has 192.168.10.1/24 facing clients and a routed path to server 10.0.0.5. The server needs a return route. The initial Discover travels from 0.0.0.0 to 255.255.255.255. The relay sets giaddr to the client-facing address so the server selects the correct pool.
+*** Server router
+#+begin_example
+configure terminal
+ip dhcp excluded-address 192.168.10.1 192.168.10.20
+ip dhcp pool LAN
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 10.0.0.53
+ lease 1
+end
+#+end_example
+*** Relay router
+#+begin_example
+configure terminal
+interface g0/1
+ ip helper-address 10.0.0.5
+end
+#+end_example
+*** Client router
+#+begin_example
+configure terminal
+interface g0/0
+ ip address dhcp
+ no shutdown
+end
+show ip interface brief
+#+end_example
+*** Server router after allocation
+#+begin_example
+show ip dhcp binding
+show ip dhcp pool
+#+end_example
+The first Request names the chosen server. ACK confirms the lease. NAK rejects it and restarts discovery. Default T1 is 50% (12 hours), T2 is 87.5% (21 hours). A client must stop using an expired lease.
+[[file:../ccna_agent_copy.org::#ios-30][Command functions]]

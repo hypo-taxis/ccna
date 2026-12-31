@@ -1,1 +1,54 @@
 * Day 33 - IPv6 (Part 3)
+[[docview:../ccna_jit_notes.pdf::219][PDF · 219–225]]
+** Neighbor Discovery Protocol (NDP)
+- IPv6 uses ICMPv6 Neighbor Solicitation (NS) and Neighbor Advertisement (NA) messages to resolve a neighbor's MAC address.
+- Append the low 24 bits of the target address to FF02::1:FF00:0/104 to form its solicited-node multicast address.
+** SLAAC and Duplicate Address Detection
+- A host sends a Router Solicitation. A Router Advertisement supplies prefix information and identifies the router as a possible gateway.
+- With SLAAC the host builds its own address. DAD sends an NS from :: to check whether the tentative address is already in use.
+** Static Routes
+- =ipv6 route ::/0 g0/0 fe80::1= installs a default route. Include the exit interface because the same link-local address can exist on several links.
+** Compare the base header with IPv4
+#+begin_example
+| Version 4 | Traffic Class 8 |          Flow Label 20            |
+|       Payload Length 16       | Next Header 8 | Hop Limit 8     |
+|                    Source Address 128                           |
+|                  Destination Address 128                        |
+#+end_example
+Lengths above are bits. The two addresses take 32 of the 40 header bytes.
+Payload Length includes extension headers but excludes the base header.
+For a 1200-byte payload the IPv6 packet is 1240 bytes.
+
+** Resolve a neighbor on the local link
+#+begin_example
+Target      2001:db8:10::12:3456      low 24 bits = 12 34 56
+Host  ----> ff02::1:ff12:3456         NS for the target
+Host  <---- 2001:db8:10::12:3456      solicited NA with link address
+#+end_example
+For DAD, the host instead tests its own tentative address from source
+=::=. A competing solicitation or advertisement can reveal a duplicate.
+For a remote /128 host route, resolve the route's next hop on the local
+link. The final host may be several routers away.
+
+** NDP, SLAAC and DHCPv6
+:PROPERTIES:
+:CUSTOM_ID: lab-24
+:END:
+RS (133) solicits an RA (134). A nonzero router lifetime offers a default router. The prefix A flag permits autonomous address generation and L indicates on-link status. NS (135) and NA (136) also support reachability checks. Redirect (137) suggests a better next hop.
+
+An RA can signal managed addresses (M) or other configuration (O). Stateful DHCPv6 normally uses Solicit, Advertise, Request and Reply on UDP 546/547. Stateless clients can use Information-request for DNS. Hosts learn the default router through RA.
+*** IOS client on the Day 31 LAN, separate from Day 32
+#+begin_example
+configure terminal
+interface g0/0
+ ipv6 address autoconfig
+ no shutdown
+ exit
+ipv6 route ::/0 g0/0 fe80::1
+end
+ping ipv6 2001:db8:10::1
+show ipv6 neighbors
+show ipv6 route
+#+end_example
+Look for a 2001:db8:10::/64 address after DAD and an S route for ::/0. STALE is a cached mapping awaiting confirmation. INCOMPLETE indicates resolution is pending.
+[[file:../ccna_agent_copy.org::#ios-24][Command functions]]

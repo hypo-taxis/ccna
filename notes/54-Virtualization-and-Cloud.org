@@ -1,1 +1,59 @@
 * Day 54 - Virtualization & Cloud
+[[docview:../ccna_jit_notes.pdf::370][PDF · 370–381]]
+** Virtual Machines
+- A hypervisor divides CPU, memory and storage among virtual machines. Each VM runs its own guest OS. A virtual switch connects virtual NICs.
+- A Type 1 hypervisor runs directly on hardware. A Type 2 hypervisor runs on a host OS.
+** Cloud Computing
+- Cloud services offer on-demand access, pooled resources, rapid elasticity and measured usage over a network.
+- With IaaS the customer manages the OS and applications. PaaS provides the runtime. SaaS provides the finished application.
+- A private cloud serves one organization. A community cloud serves organizations with shared requirements. A public cloud serves the general public. A hybrid cloud combines distinct cloud environments.
+** Containers and VRFs
+- Containers package applications and dependencies while sharing the host kernel. They avoid running a separate guest OS per application.
+- Virtual Routing and Forwarding (VRF) creates separate routing tables on one router. Different VRFs can use overlapping address space.
+** Compare the isolation boundaries
+#+begin_example
+Type 1 virtualization             Containers on a Linux host
++-----------+-----------+         +-----------+-----------+
+| App A     | App B     |         | App A     | App B     |
+| Guest OS A| Guest OS B|         | Libraries | Libraries |
++-----------+-----------+         +-----------+-----------+
+| Hypervisor            |         | Runtime, shared kernel|
++-----------------------+         +-----------------------+
+| Hardware              |         | Hardware              |
++-----------------------+         +-----------------------+
+
+One physical router
+  G0/1 --> BLUE lookup --> 192.168.10.0/24 on G0/1
+  G0/2 --> RED  lookup --> 192.168.10.0/24 on G0/2
+#+end_example
+- VM traffic on the same virtual switch and VLAN can stay inside the
+  server. External traffic uses a physical NIC. A container can itself
+  run inside a VM.
+- A VLAN separates Layer 2 domains. A VRF separates Layer 3 lookups.
+  In this example =ping vrf BLUE 192.168.10.8= selects BLUE's copy of the
+  prefix. Inter-VRF traffic requires an explicit path between tables.
+- The deployment model describes who can use the infrastructure. The service
+  model describes who manages each layer. A private cloud can be hosted off-site.
+
+** VRF-Lite separation
+:PROPERTIES:
+:CUSTOM_ID: lab-45
+:END:
+A packet arriving on a VRF interface uses that VRF’s forwarding table. Two tenants can reuse a prefix because the incoming interface identifies which table to consult. Moving an interface to a VRF can clear its IP settings, so assign the address afterward.
+*** IOS XE router with an unused LAN port
+#+begin_example
+configure terminal
+vrf definition BLUE
+ address-family ipv4
+ exit-address-family
+ exit
+interface g0/1
+ vrf forwarding BLUE
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+end
+show ip route vrf BLUE
+show ip route
+#+end_example
+Connect a live peer. The connected /24 belongs to BLUE and should be absent from the global table unless separately configured.
+[[file:../ccna_agent_copy.org::#ios-45][Command functions]]

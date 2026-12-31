@@ -1,1 +1,69 @@
-* Day 25 RIP & EIGRP
+* Day 25 - RIP & EIGRP
+[[docview:../ccna_jit_notes.pdf::160][PDF · 160–168]]
+** Routing Information Protocol (RIP)
+- RIP uses hop count. A route 15 hops away is reachable. A metric of 16 means unreachable.
+- RIPv1 broadcasts classful updates. RIPv2 includes subnet masks and multicasts to 224.0.0.9. RIPng supports IPv6.
+- A request asks for routing information. A response carries routes. RIP also sends periodic updates every 30 seconds.
+** Enhanced Interior Gateway Routing Protocol (EIGRP)
+- EIGRP uses the lowest bandwidth and cumulative delay along the path by default. It sends IPv4 multicast traffic to 224.0.0.10.
+- The successor is the best next hop. Reported distance (RD) is the neighbor's metric to the destination.
+- A feasible successor must have an RD lower than the local feasible distance (FD). This gives the router a loop-free backup.
+- The variance multiplier allows qualifying paths with unequal metrics to share traffic.
+** Read an EIGRP topology entry
+#+begin_example
+Destination 192.168.20.0/24      (total distance / reported distance)
+  via A     (100/70)             successor, FD 100
+  via B     (150/80)             feasible successor
+  via C     (160/110)            fails feasibility
+#+end_example
+With variance 1, only A carries traffic. With variance 2 and room for
+another path, B qualifies because 80 is below 100 and 150 is below 200.
+C fails the first test even though 160 is below 200.
+
+** Interpret the network statements
+RIP's =network 10.0.0.0= selects local interfaces in the whole class A
+network. RIPv2 can advertise their actual prefixes. =no auto-summary=
+preserves them across classful boundaries. In the EIGRP lab the wildcard
+0.0.0.3 limits selection to 10.0.12.0 through 10.0.12.3.
+
+** RIPv2 updates
+:PROPERTIES:
+:CUSTOM_ID: lab-13
+:END:
+Start from Day 8 alone for each routing protocol. RIPv2 uses UDP 520. Split horizon suppresses advertising a learned route back out the receiving interface. Poison reverse advertises it back with metric 16. Triggered updates report changes between periodic responses. RIPng uses UDP 521 and FF02::9.
+*** R1
+#+begin_example
+configure terminal
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ network 192.168.10.0
+ passive-interface g0/1
+end
+show ip protocols
+show ip rip database
+show ip route rip
+#+end_example
+Repeat on R2 with 192.168.20.0 in the LAN statement. R1 should learn that /24 as R [120/1] via 10.0.12.2.
+[[file:../ccna_agent_copy.org::#ios-13][Command functions]]
+** EIGRP and DUAL
+:PROPERTIES:
+:CUSTOM_ID: lab-14
+:END:
+EIGRP uses IP protocol 88. Hellos discover peers. Its Reliable Transport Protocol sequences and acknowledges Updates, Queries and Replies. DUAL keeps a route passive while stable. On successor loss it can use a feasible successor immediately, otherwise it goes active and queries neighbors before choosing a new path.
+*** R1
+#+begin_example
+configure terminal
+router eigrp 100
+ network 10.0.12.0 0.0.0.3
+ network 192.168.10.0 0.0.0.255
+ passive-interface g0/1
+ no auto-summary
+end
+show ip eigrp neighbors
+show ip eigrp topology
+show ip route eigrp
+#+end_example
+Use 192.168.20.0 on R2. Match AS and metric weights. If FD is 100 and a second neighbor reports 80, it passes the feasibility test. A report of 100 fails the strict inequality.
+[[file:../ccna_agent_copy.org::#ios-14][Command functions]]

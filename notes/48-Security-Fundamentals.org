@@ -1,1 +1,43 @@
 * Day 48 - Security Fundamentals
+[[docview:../ccna_jit_notes.pdf::329][PDF · 329–334]]
+** Security Goals
+- Confidentiality limits who can read data. Integrity protects against unauthorized changes. Availability keeps resources accessible.
+- A vulnerability is a weakness. A threat can cause harm. An exploit takes advantage of a vulnerability.
+** Common Threats
+- Spoofing falsifies an identity. A man-in-the-middle intercepts communications. A denial-of-service attack makes a resource unavailable.
+- Social engineering manipulates people into disclosing information or taking an unsafe action. Phishing commonly uses deceptive messages.
+** Access Control
+- Multifactor authentication combines different factors such as a password, a token and a fingerprint.
+- AAA separates authentication (who you are), authorization (what you can do) and accounting (what you did).
+** Match controls to risks
+| Risk                              | Control and purpose                              |
+|-----------------------------------+--------------------------------------------------|
+| Unauthorized access to a closet   | Badges and locked racks limit physical access    |
+| Deceptive request for credentials | Awareness training and a known reporting channel |
+| Stolen password                   | A second factor requires independent evidence    |
+| Unauthorized configuration edit   | Command authorization and accounting records     |
+| Loss of a critical uplink         | Redundant paths protect availability             |
+
+A PIN and a password are both knowledge factors. A token is a possession
+factor and a fingerprint is an inherence factor. A certificate authority
+signs a certificate binding an identity to a public key. The client checks
+the trust chain, validity period and expected identity.
+
+** AAA login methods
+:PROPERTIES:
+:CUSTOM_ID: lab-39
+:END:
+RADIUS commonly combines authentication and authorization using Access-Request, Challenge, Accept or Reject over UDP 1812. Accounting uses UDP 1813. TACACS+ uses TCP 49 and separates the three functions, allowing per-command authorization. A method list normally advances on server error or timeout. An explicit rejection stops the attempt.
+*** Console on a disposable router with Day 42 SSH and a tested local account
+#+begin_example
+configure terminal
+aaa new-model
+aaa authentication login LAB local
+line vty 0 4
+ login authentication LAB
+ transport input ssh
+end
+show users
+#+end_example
+Keep console access while opening a second SSH session. This example exercises local authentication only. A successful login alone says nothing about external accounting.
+[[file:../ccna_agent_copy.org::#ios-39][Command functions]]

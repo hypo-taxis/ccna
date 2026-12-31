@@ -1,1 +1,41 @@
 * Day 34 - Standard ACLs
+[[docview:../ccna_jit_notes.pdf::226][PDF · 226–231]]
+** Access Control Entries
+- A standard IPv4 access control list matches the source IP address. IOS processes entries from top to bottom and stops at the first match.
+- An implicit deny follows the last entry. Include a permit entry for traffic that should pass.
+- In a wildcard mask, 0 means match and 1 means ignore. The keyword host matches one address and any matches all addresses.
+** Placement and Direction
+- Place standard ACLs near the destination to avoid blocking the same source from other networks.
+- =access-list 1 permit 192.168.10.0 0.0.0.255= permits the /24. Apply it with =ip access-group 1 out= on the interface leading to the destination.
+- Inbound filtering occurs before the routing decision. Outbound filtering occurs after the exit interface is selected.
+** Wildcards and placement
+#+begin_example
+LAN 10 --> G0/1 [R1] ---- transit ---- [R2] G0/1 --> LAN 20
+            in                                out
+       extended ACL                      standard ACL
+#+end_example
+- Standard IPv4 ACL numbers are 1–99 and 1300–1999. Extended numbers
+  are 100–199 and 2000–2699. An interface can have one IPv4 ACL per
+  direction for ordinary routed filtering.
+- For 192.168.10.64/26 subtract mask 255.255.255.192 from 255.255.255.255.
+  The wildcard 0.0.0.63 ignores six bits, matching .64 through .127.
+  This includes the subnet and broadcast values in the address test.
+
+** Standard IPv4 ACL
+:PROPERTIES:
+:CUSTOM_ID: lab-25
+:END:
+On R2 from Day 11, protect the LAN behind G0/1. Outbound filtering sees packets after the route lookup. A wildcard of 0.0.0.255 compares the first 24 bits.
+*** R2
+#+begin_example
+configure terminal
+access-list 1 permit 192.168.10.0 0.0.0.255
+access-list 1 deny any
+interface g0/1
+ ip access-group 1 out
+end
+show access-lists 1
+show ip interface g0/1
+#+end_example
+Test from a LAN 10 host, then from a different routed source. Inspect the counters for the permit and the deny.
+[[file:../ccna_agent_copy.org::#ios-25][Command functions]]

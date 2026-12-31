@@ -1,1 +1,44 @@
 * Day 36 - CDP & LLDP
+[[docview:../ccna_jit_notes.pdf::240][PDF · 240–247]]
+** Layer 2 Discovery
+- Directly connected devices advertise information such as device ID, local port, capabilities and management address. Routers do not forward these advertisements.
+- Cisco Discovery Protocol sends advertisements every 60 seconds by default. An entry expires after 180 seconds without an update.
+- Use =show cdp neighbors detail= to map the local interface to the remote port and address.
+** Link Layer Discovery Protocol
+- LLDP is an industry standard. Its default advertisement interval is 30 seconds and hold time is 120 seconds.
+- Enable it globally with =lldp run=. Control each direction with =lldp transmit= and =lldp receive=. Verify with =show lldp neighbors=.
+** Reconstruct one cable from a neighbor entry
+#+begin_example
+Viewed on SW1
+Device ID     Local interface    Holdtime    Port ID
+R1            Gi0/1              147         Gi0/0
+
+              SW1 Gi0/1 -------------------- Gi0/0 R1
+#+end_example
+The holdtime is the remaining lifetime in seconds. Read the table from
+R1 and the local and remote ports swap. CDP uses 0100.0ccc.cccc and
+IEEE 802.1AB LLDP commonly uses 0180.c200.000e. The two can coexist.
+After re-enabling LLDP allow for its reinitialization delay, normally
+two seconds. Advertise only where the neighbor needs this information.
+
+** CDP and LLDP advertisements
+:PROPERTIES:
+:CUSTOM_ID: lab-27
+:END:
+Both send unsolicited Layer 2 frames. A receiving switch refreshes a neighbor entry until the advertised lifetime expires. CDPv2 can report native VLAN and duplex mismatches. LLDP carries type-length-value fields including chassis ID, port ID and TTL. LLDP-MED adds endpoint policies such as a voice VLAN.
+*** Both Cisco peers on a trusted link
+#+begin_example
+configure terminal
+cdp run
+lldp run
+interface g0/1
+ cdp enable
+ lldp transmit
+ lldp receive
+end
+show cdp neighbors detail
+show lldp neighbors
+show lldp neighbors detail
+#+end_example
+One-way LLDP visibility can result from a disabled transmitter at one end or receiver at the other. A neighbor entry confirms local adjacency even if IP routing is broken.
+[[file:../ccna_agent_copy.org::#ios-27][Command functions]]

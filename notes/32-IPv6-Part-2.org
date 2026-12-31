@@ -1,1 +1,46 @@
 * Day 32 - IPv6 (Part 2)
+[[docview:../ccna_jit_notes.pdf::212][PDF · 212–218]]
+** Modified EUI-64
+- Split the 48-bit MAC address in half, insert FFFE and invert the universal/local bit of the first octet.
+- For 0011.2233.4455 the interface ID becomes 0211:22ff:fe33:4455. The first octet changes from 00 to 02.
+** Address Types
+- Global unicast addresses in 2000::/3 can be routed on the Internet. Unique local addresses use FC00::/7. Link-local addresses use FE80::/10 and stay on one link.
+- Multicast uses FF00::/8. FF02::1 reaches all nodes on the link and FF02::2 reaches all routers. IPv6 has no broadcast address.
+- Anycast delivers to the nearest instance according to routing. ::1 is loopback and :: is the unspecified address.
+** Build a modified EUI-64 and choose a scope
+#+begin_example
+MAC bytes          00 11 22       33 44 55
+Insert ff:fe       00 11 22 ff fe 33 44 55
+Flip bit 0x02      02 11 22 ff fe 33 44 55
+Interface ID       0211:22ff:fe33:4455
+#+end_example
+The bit flips in either direction. A first byte of 02 becomes 00.
+
+| Multicast example | Scope or purpose                      |
+|-------------------+---------------------------------------|
+| ff01::1           | All nodes on this interface           |
+| ff02::1, ff02::2  | All nodes or all routers on this link |
+| ff02::5, ff02::6  | OSPFv3 routers or designated routers  |
+| ff02::9, ff02::a  | RIPng or EIGRP routers on this link   |
+
+The low nibble of the second byte specifies scope. Values 5, 8 and e
+mean site, organization and global scope respectively. Anycast uses a
+unicast address advertised from several locations.
+
+** IPv6 interface identifiers
+:PROPERTIES:
+:CUSTOM_ID: lab-23
+:END:
+Modified EUI-64 is deterministic. Modern hosts can also generate stable opaque or temporary identifiers. The prefix determines the subnet while the lower 64 bits identify the interface in this example.
+*** Separate router attached to the Day 31 LAN
+#+begin_example
+configure terminal
+interface g0/0
+ ipv6 address 2001:db8:10::/64 eui-64
+ no shutdown
+end
+show interfaces g0/0
+show ipv6 interface brief
+#+end_example
+Compare the first MAC octet with the first byte of the interface ID and find the inserted FFFE.
+[[file:../ccna_agent_copy.org::#ios-23][Command functions]]

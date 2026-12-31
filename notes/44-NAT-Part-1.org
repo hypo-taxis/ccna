@@ -1,1 +1,47 @@
 * Day 44 - NAT (Part 1)
+[[docview:../ccna_jit_notes.pdf::302][PDF · 302–306]]
+** Inside and Outside Addresses
+- Network Address Translation changes IP addresses as packets cross a network boundary. Private IPv4 ranges are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16.
+- Inside local is the inside host's address on the local network. Inside global represents that host on the outside network.
+- Outside local and outside global describe the outside host as seen from inside and outside respectively. They are often identical.
+** Static NAT
+- Mark the LAN interface with =ip nat inside= and the WAN interface with =ip nat outside=.
+- =ip nat inside source static 192.168.10.10 203.0.113.10= creates a permanent one-to-one mapping. Return traffic to the global address is translated back to the local address.
+** Name each address from both sides
+#+begin_example
+Inside host             NAT router                    Outside server
+192.168.10.10 --------- inside | outside -------------- 192.0.2.80
+                               |
+                   mapped to 203.0.113.10
+
+Request before NAT     192.168.10.10  --> 192.0.2.80
+Request after NAT      203.0.113.10   --> 192.0.2.80
+Reply before NAT       192.0.2.80     --> 203.0.113.10
+Reply after NAT        192.0.2.80     --> 192.168.10.10
+#+end_example
+Inside and outside identify the host. Local and global identify the
+viewpoint. Here the outside local and outside global addresses both equal
+192.0.2.80. Static one-to-one translation consumes a global address even
+when the inside host is idle.
+
+** Static IPv4 NAT
+:PROPERTIES:
+:CUSTOM_ID: lab-35
+:END:
+For Days 44–45, G0/1 faces 192.168.10.0/24. G0/0 is 198.51.100.2/30 toward an upstream router at .1. Route 203.0.113.0/24 back to 198.51.100.2 upstream. An outbound packet from .10 changes source at the boundary. A reply changes destination on its way back.
+*** Edge router with LAN and WAN addresses already configured
+#+begin_example
+configure terminal
+interface g0/1
+ ip nat inside
+ exit
+interface g0/0
+ ip nat outside
+ exit
+ip route 0.0.0.0 0.0.0.0 198.51.100.1
+ip nat inside source static 192.168.10.10 203.0.113.10
+end
+show ip nat translations
+#+end_example
+The permanent mapping should exist before any traffic flows. NAT changes addressing. A separate filtering policy controls permitted connections.
+[[file:../ccna_agent_copy.org::#ios-35][Command functions]]

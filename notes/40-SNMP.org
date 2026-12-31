@@ -1,1 +1,39 @@
 * Day 40 - SNMP
+[[docview:../ccna_jit_notes.pdf::277][PDF · 277–283]]
+** Network Management
+- A network management station (NMS) monitors agents on managed devices. The management information base (MIB) organizes objects identified by OIDs.
+- Get reads a value. GetNext walks to the next object. GetBulk retrieves multiple values. Set changes a writable value.
+** Notifications and Versions
+- Agents listen on UDP 161. The NMS receives notifications on UDP 162. A trap is unacknowledged. An inform requires a response.
+- SNMPv1 and v2c use community strings. SNMPv3 supports authentication and encryption at the authPriv security level.
+** Polling versus event notification
+#+begin_example
+NMS                                  Router agent
+ |---- GetRequest (sysName.0) ------->| UDP 161
+ |<--- Response (same request ID) -----|
+ |<--- Trap (link down) --------------| to NMS UDP 162
+ |<--- Inform (link down) ------------| alternative notification
+ |---- Response to Inform ----------->|
+#+end_example
+Polling samples current state. Notifications can reveal an interface flap
+between polls. The final .0 in sysName.0 selects the single instance of a
+scalar object. Interface table objects use a row index instead.
+
+** SNMPv3 polling
+:PROPERTIES:
+:CUSTOM_ID: lab-31
+:END:
+The manager sends a request ID and object identifiers. The agent returns the same ID with values or errors. USM handles SNMPv3 identity, authentication and privacy. VACM restricts accessible objects by group and view. This classic IOS lab limits reads to the system subtree.
+*** Agent on an isolated management network
+#+begin_example
+configure terminal
+snmp-server view SYSTEMONLY 1.3.6.1.2.1.1 included
+snmp-server group READERS v3 priv read SYSTEMONLY
+snmp-server user monitor READERS v3 auth sha <auth-secret> priv aes 128 <privacy-secret>
+end
+show snmp user
+show snmp group
+show snmp
+#+end_example
+Use distinct secrets and matching NMS settings. Poll sysName.0 (1.3.6.1.2.1.1.5.0). An interface OID falls outside this view. Classic sha selects SHA-1. Prefer supported SHA-2 options for production.
+[[file:../ccna_agent_copy.org::#ios-31][Command functions]]

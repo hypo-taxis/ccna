@@ -1,1 +1,49 @@
 * Day 60 - JSON, XML, YAML
+[[docview:../ccna_jit_notes.pdf::435][PDF · 435–439]]
+** Data Serialization
+- Serialization converts structured data into a format that can be stored or exchanged. The same interface information can be represented in several formats.
+** JSON
+- Objects use braces and contain key-value pairs. Arrays use square brackets and preserve order. Primitive values include strings, numbers, booleans and null.
+- Example: ~{"name":"G0/0","enabled":true}~
+** XML
+- Elements use opening and closing tags. A root element contains the nested data. Attributes add information to an element.
+- Example: ~<interface><name>G0/0</name><enabled>true</enabled></interface>~
+** YAML
+- Indentation shows nesting. A colon separates a key from its value. A dash introduces a list item.
+- A mapping can put ~name: G0/0~ and ~enabled: true~ on separate lines at the same indentation.
+** Represent the same list three ways
+The first interface is enabled and the second is disabled. Each encoding
+keeps the name paired with its own enabled flag.
+
+*** JSON array inside an object
+#+begin_example
+{
+  "interfaces": [
+    {"name": "G0/0", "enabled": true},
+    {"name": "G0/1", "enabled": false}
+  ]
+}
+#+end_example
+*** XML with a repeated child element
+#+begin_example
+<interfaces>
+  <interface><name>G0/0</name><enabled>true</enabled></interface>
+  <interface><name>G0/1</name><enabled>false</enabled></interface>
+</interfaces>
+#+end_example
+*** YAML sequence of mappings
+#+begin_example
+interfaces:
+  - name: G0/0
+    enabled: true
+  - name: G0/1
+    enabled: false
+#+end_example
+JSON uses double quotes for keys and strings. Boolean =false=, string
+="false"= and =null= are distinct values. An XML parser sees text inside
+the element until a schema or application interprets it. YAML uses spaces
+for indentation and a dash for each sequence item.
+
+** Reading a modeled response
+- A YANG list entry can be identified by a key such as the interface name. In XML the namespace identifies the model. In JSON a module prefix can qualify a field. Preserve case and types when comparing the two encodings.
+- An interface’s configured enabled flag is a Boolean. Its operational status can still be down with the cable disconnected. A playbook that checks only configuration would miss that fault.

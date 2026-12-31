@@ -1,1 +1,45 @@
-* Day 51 - Dynamic Art Inspection
+* Day 51 - Dynamic ARP Inspection
+[[docview:../ccna_jit_notes.pdf::349][PDF · 349–354]]
+** ARP Validation
+- A gratuitous ARP advertises a mapping without a prior request. A false mapping can redirect traffic to the wrong device.
+- DAI checks ARP messages received on untrusted ports against DHCP snooping bindings. Use an ARP ACL for hosts with static addresses.
+** Configuration
+- Enable =ip arp inspection vlan 10=. Configure =ip arp inspection trust= on trusted links. DHCP snooping and DAI have separate trust settings.
+- Optional checks compare Ethernet and ARP MAC addresses and reject invalid IP addresses. Check drops with =show ip arp inspection statistics=.
+** Check the sender in an ARP message
+Using the Day 50 binding and the printer entry below, predict the switch's
+decision on an untrusted VLAN 10 port. Assume the remaining checks pass.
+
+| Sender IP     | Sender MAC     | Evidence                    | Result |
+|---------------+----------------+-----------------------------+--------|
+| 192.168.10.21 | 0011.2233.4466 | DHCP binding on F0/1        | Pass   |
+| 192.168.10.21 | 0011.2233.4477 | Conflicts with that binding | Drop   |
+| 192.168.10.15 | 0011.2233.4455 | Explicit printer ACL permit | Pass   |
+
+The optional =src-mac= check compares the Ethernet and ARP sender fields.
+=dst-mac= compares destination fields in replies. The =ip= check rejects
+invalid protocol addresses. Use =show ip arp inspection interfaces= for
+trust and rate limits, then compare per-VLAN drop counters.
+
+** Dynamic ARP Inspection
+:PROPERTIES:
+:CUSTOM_ID: lab-42
+:END:
+Continue Day 50 after verifying bindings. Ingress ARP on an untrusted port must pass the configured checks. Permit a known static printer with an ARP ACL. Without the static keyword on the filter, unmatched entries can still be validated against DHCP bindings.
+*** Switch with a controlled gateway uplink
+#+begin_example
+configure terminal
+arp access-list PRINTER
+ permit ip host 192.168.10.15 mac host 0011.2233.4455
+ exit
+ip arp inspection filter PRINTER vlan 10
+interface g0/1
+ ip arp inspection trust
+ exit
+ip arp inspection vlan 10
+end
+show ip arp inspection vlan 10
+show ip arp inspection statistics
+#+end_example
+Compare the sender pair in a dropped frame with the binding table and printer ACL. DHCP snooping trust alone does not exempt ARP.
+[[file:../ccna_agent_copy.org::#ios-42][Command functions]]

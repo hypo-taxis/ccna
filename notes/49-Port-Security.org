@@ -1,1 +1,42 @@
 * Day 49 - Port Security
+[[docview:../ccna_jit_notes.pdf::335][PDF · 335–342]]
+** Secure MAC Addresses
+- Port security limits the source MAC addresses accepted on a switch port. Configure a static access or trunk mode before enabling =switchport port-security=.
+- The default maximum is one secure MAC address. Addresses can be configured manually, learned dynamically or learned with sticky enabled.
+- Sticky learning adds addresses to the running configuration. Save the configuration to retain them across reloads.
+** Violation Modes
+- Shutdown is the default. A violation puts the port into the err-disabled state. Correct the cause before using =shutdown= followed by =no shutdown=.
+- Restrict drops unauthorized traffic, increments the violation counter and reports the violation. Protect silently drops unauthorized traffic.
+- Verify the mode, maximum and violation count with =show port-security interface f0/1=.
+** Compare violation counters and aging
+| Mode     | Unknown source over limit | Authorized traffic | Violation count |
+|----------+---------------------------+--------------------+-----------------|
+| Protect  | Drop silently             | Continues          | Unchanged       |
+| Restrict | Drop and report           | Continues          | Increments      |
+| Shutdown | Error-disable the port    | Stops              | Increments      |
+
+Secure aging defaults to zero (disabled). With a ten-minute absolute timer
+a dynamic secure address learned at 09:00 expires at 09:10. With inactivity
+aging, a frame at 09:08 restarts the timer until 09:18. Check static and
+sticky entries separately before moving a workstation.
+
+** Sticky port security
+:PROPERTIES:
+:CUSTOM_ID: lab-40
+:END:
+The switch compares incoming source MACs with secure entries. Sticky learning records an approved endpoint in the running configuration. Check the learned identity before saving. A phone with an attached PC may need capacity for two addresses.
+*** Single workstation on F0/1
+#+begin_example
+configure terminal
+interface f0/1
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+end
+show port-security interface f0/1
+show port-security address
+#+end_example
+Send traffic from the workstation. Check that the sticky MAC belongs to it. Restrict can leave the physical link up even when a new workstation cannot send.
+[[file:../ccna_agent_copy.org::#ios-40][Command functions]]

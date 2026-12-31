@@ -1,1 +1,89 @@
 * Day 58 - Wireless Configuration
+[[docview:../ccna_jit_notes.pdf::407][PDF · 407–427]]
+** AireOS topology from the PDF
+The [[docview:../ccna_jit_notes.pdf::407][Day 58 topology]] and [[docview:../ccna_jit_notes.pdf::409][switch configuration]] use a two-link static
+EtherChannel. The APs and the PC used to manage WLC1 are in VLAN 10.
+
+#+begin_example
+                         WLC1
+                    port 1   port 2
+                       |       |
+                       |  LAG  |   802.1Q VLANs 10,100,200
+                     F0/1    F0/2
+      AP1 ---- F0/7 [    SW1    ] F0/8 ---- AP2
+                         F0/6
+                           |
+                     Management PC
+#+end_example
+| Purpose    | VLAN | Subnet         | SW1 gateway | WLC interface |
+|------------+------+----------------+-------------+---------------|
+| Management |   10 | 192.168.1.0/24 | 192.168.1.1 | 192.168.1.100 |
+| Internal   |  100 | 10.0.0.0/24    | 10.0.0.1    | 10.0.0.100    |
+| Guest      |  200 | 10.1.0.0/24    | 10.1.0.1    | 10.1.0.100    |
+
+1. SW1 supplies DHCP and NTP. Keep the fixed gateway and controller
+   addresses out of the lease pools. DHCP option 43 can point APs to
+   192.168.1.100. Local discovery also works on this shared subnet.
+2. Compare the [[docview:../ccna_jit_notes.pdf::416][Internal]] and [[docview:../ccna_jit_notes.pdf::417][Guest]] dynamic interfaces. Each points to
+   its SW1 gateway for DHCP. A client receiving 10.1.0.x on Internal
+   warrants checking the WLAN mapping and trunk tags.
+3. The AP tunnels a guest frame to WLC1 over the management network.
+   WLC1 sends it back onto SW1's trunk tagged 200. The guest's gateway
+   is 10.1.0.1 even though the AP itself is in VLAN 10.
+
+** WLC Interfaces
+- A physical WLC port connects to the wired network. A dynamic interface maps WLAN traffic to a VLAN on that network.
+- In the lab, an internal client in VLAN 100 sends traffic through the AP's CAPWAP tunnel. The WLC forwards it through the INTERNAL interface toward the gateway.
+** Creating the WLAN
+- Create the INTERNAL and GUEST dynamic interfaces. Set each VLAN ID, physical port, IP address, mask, gateway and DHCP server.
+- Create a WLAN profile and SSID. Change the internal WLAN's interface from MANAGEMENT to INTERNAL. Select the security policy and enable the WLAN.
+- Repeat for GUEST using its own interface. Associate a client and verify its leased address, gateway and VLAN.
+** Guest Access and QoS
+- Layer 3 web authentication can present a login or an acceptance page. The default Silver QoS profile provides best-effort service.
+** Identify the physical port and logical interface
+- The service port provides out-of-band management through an access
+  link. Distribution system ports carry data on a trunk or LAG. The
+  console is local and the redundancy port connects an HA pair.
+- The management interface terminates management and CAPWAP traffic in
+  this lab. The virtual interface supports functions such as web
+  authentication and DHCP relay. The redundancy management interface
+  provides access to the standby controller.
+- In the GUI, verify the WLAN is enabled, the intended interface is
+  selected and the security settings match the client. The lab uses
+  WPA2 with PSK. Web authentication prompts for credentials after IP
+  assignment. Web passthrough presents an acceptance page.
+- The [[docview:../ccna_jit_notes.pdf::426][CPU ACL exercise]] filters traffic to the controller itself. Check
+  WLAN client policy separately when diagnosing guest access.
+
+** WLC uplink and client path
+:PROPERTIES:
+:CUSTOM_ID: lab-46
+:END:
+This separate switch lab uses a single 802.1Q uplink, central switching and tagged VLANs 99 (management), 100 (INTERNAL) and 200 (GUEST). Create all three VLANs first. Match the controller tags and keep the native VLAN unused. These commands run on the attached IOS switch.
+*** Switch facing the WLC
+#+begin_example
+configure terminal
+interface g0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 99,100,200
+ switchport nonegotiate
+end
+show interfaces trunk
+show mac address-table vlan 100
+#+end_example
+After a client sends data, look for its MAC toward the controller. On Catalyst 9800 IOS XE, the following checks run on the controller. The original dynamic-interface workflow describes AireOS.
+[[file:../ccna_agent_copy.org::#ios-46][Command functions]]
+** Catalyst 9800 verification
+:PROPERTIES:
+:CUSTOM_ID: lab-47
+:END:
+The WLAN profile identifies the SSID and security settings. The policy profile carries client policy including VLAN selection. A policy tag maps the two profiles for the AP.
+*** Catalyst 9800 only
+#+begin_example
+show ap summary
+show wlan summary
+show wireless client summary
+show wireless client mac-address 0011.2233.4455 detail
+#+end_example
+Substitute the station’s actual MAC. Check AP join first, then SSID availability, then the individual client.
+[[file:../ccna_agent_copy.org::#ios-47][Command functions]]

@@ -1,1 +1,31 @@
 * Day 57 - Wireless Security
+[[docview:../ccna_jit_notes.pdf::401][PDF · 401–406]]
+** Authentication, Encryption and Integrity
+- Authentication controls access to the WLAN. Encryption keeps data confidential. Integrity checks detect changes to frames.
+- Personal mode uses a shared credential. Enterprise mode uses 802.1X with a supplicant, an authenticator and an authentication server, commonly RADIUS.
+** WPA Versions
+- WEP used RC4 and had serious weaknesses. WPA introduced TKIP for older hardware. WPA2 supports AES-based CCMP.
+- WPA3-Personal uses Simultaneous Authentication of Equals (SAE). WPA3 requires protected management frames.
+** Locate the authentication decision
+#+begin_example
+Supplicant           Authenticator                 Authentication server
+ client <-- EAPOL --> AP / WLC <-- EAP in RADIUS --> AAA server
+    |                     |<----- Access-Accept or Access-Reject
+    |<-- key exchange --->|       after acceptance
+#+end_example
+| EAP method | How the peers establish trust                          |
+|------------+--------------------------------------------------------|
+| LEAP       | Legacy password-based method, obsolete                 |
+| EAP-FAST   | Protected Access Credential (PAC) helps build a tunnel |
+| PEAP       | Server certificate, then client login inside TLS       |
+| EAP-TLS    | Certificates authenticate both client and server       |
+
+Open System authentication and association establish the initial 802.11
+relationship in the WPA2-Enterprise example. The controlled port still
+restricts ordinary client traffic during 802.1X authentication.
+
+** 802.1X, EAP and the four-way handshake
+- The supplicant exchanges EAP over LAN (EAPOL) with the authenticator. The authenticator relays EAP inside RADIUS Access messages to the authentication server. EAP-TLS uses client and server certificates. PEAP protects an inner method with a TLS tunnel.
+- After successful enterprise authentication, the station and authenticator have key material. WPA2-Personal derives its master key from the shared credential and SSID. WPA3-Personal first runs SAE commit and confirm exchanges.
+- In the four-way handshake the AP sends a nonce, the station supplies its nonce and an integrity check, the AP delivers protected group key information and the station acknowledges. Both derive session keys. Pairwise keys protect unicast and the group key protects broadcast and multicast.
+- A client that associates but fails authentication warrants checking EAP method, certificate trust and RADIUS results. A client that completes key installation but lacks an address warrants checking VLAN mapping and DHCP.

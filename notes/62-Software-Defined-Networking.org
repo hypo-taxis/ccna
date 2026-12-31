@@ -1,1 +1,35 @@
 * Day 62 - Software-Defined Networking
+[[docview:../ccna_jit_notes.pdf::444][PDF · 444–449]]
+** Controller-Based Networking
+- SDN moves control functions to a logically centralized controller. Network devices continue forwarding traffic in the data plane.
+- Applications communicate with the controller through northbound APIs. Southbound protocols carry instructions and state between the controller and devices.
+** Cisco SD-Access
+- The underlay is the routed network providing IP reachability between fabric devices. The overlay builds logical networks across it.
+- VXLAN encapsulates data traffic. LISP maps endpoint identifiers to locations. Cisco TrustSec uses security group tags to apply policy.
+- Fabric edge nodes connect endpoints. Border nodes connect external networks. Control plane nodes maintain endpoint mappings.
+** Cisco DNA Center
+- DNA Center provides centralized design, policy, provisioning and assurance. Plug and Play allows new devices to receive their configuration automatically.
+** Map the control and data paths
+#+begin_example
+      Application
+           | northbound API
+      DNA Center
+           | southbound management
+           v
+      Fabric devices          LISP control-plane node
+                                  ^             ^
+                           lookup |             | registration
+Host A -------------------- Edge A              Edge B ---------- Host B
+                              |<-- VXLAN overlay -->|
+                              +-- routed underlay --+-- Border -- WAN
+#+end_example
+A greenfield design in the lesson uses routed links and IS-IS for the
+underlay. A brownfield deployment can reuse compatible infrastructure.
+The edge provides the host gateway. The border connects external routes.
+The LISP node answers mapping queries. Ordinary host data travels between
+the edges without passing through DNA Center or the mapping server.
+
+** Following a fabric packet
+- An edge registers the endpoint identifier (EID) and its routing locator (RLOC) with the LISP control plane using Map-Register. On a cache miss, the ingress edge sends a Map-Request. A Map-Reply supplies the destination locator.
+- The ingress edge encapsulates the original frame in VXLAN. A virtual network identifier separates segments. Underlay routers forward the outer IP packet toward the remote tunnel endpoint, which decapsulates it for delivery. Account for the extra header bytes in the underlay MTU.
+- The virtual network provides broad separation. TrustSec security group tags identify groups within policy. A reachable locator alone does not guarantee policy allows the endpoint conversation.

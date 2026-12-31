@@ -1,1 +1,43 @@
 * Day 41 - Syslog
+[[docview:../ccna_jit_notes.pdf::284][PDF · 284–287]]
+** Message Format
+- A message includes a timestamp if enabled, facility, severity, mnemonic and description. A lower severity number means greater urgency.
+- 0 Emergencies, 1 Alerts, 2 Critical, 3 Errors, 4 Warnings, 5 Notifications, 6 Informational, 7 Debugging.
+** Logging Destinations
+- Messages can go to the console, VTY sessions, a RAM buffer or a remote Syslog server, commonly over UDP 514.
+- =logging trap warnings= sends levels 0 through 4 to the server. =terminal monitor= displays messages in the current remote session.
+- =logging synchronous= redraws an interrupted command line. =show logging= displays the logging settings and buffer.
+** Predict which events reach each destination
+The lab sets the buffer threshold to informational (6) and the collector
+threshold to warnings (4). Compare the event number with each threshold.
+
+| Example event        | Level | RAM buffer | Collector |
+|----------------------+-------+------------+-----------|
+| Link error           |     3 | Yes        | Yes       |
+| Configuration change |     5 | Yes        | No        |
+| Debug output         |     7 | No         | No        |
+
+A local buffer is volatile and can wrap. A collector retains events from
+several devices. Use synchronized clocks to relate a link message on one
+router to a lost neighbor on another.
+
+** Syslog forwarding
+:PROPERTIES:
+:CUSTOM_ID: lab-32
+:END:
+In %LINK-3-UPDOWN, LINK is the facility, 3 means error and UPDOWN identifies the event. UDP delivery has no acknowledgment. Local buffering lets you compare what the router generated with what reached the collector.
+*** Router with NTP synchronized
+#+begin_example
+configure terminal
+service timestamps log datetime msec
+logging buffered 16384 informational
+logging host 10.0.0.50
+logging trap warnings
+line console 0
+ logging synchronous
+end
+show logging
+terminal monitor
+#+end_example
+A severity 5 configuration notification can appear locally and be absent from the server by design. Compare thresholds before investigating transport.
+[[file:../ccna_agent_copy.org::#ios-32][Command functions]]

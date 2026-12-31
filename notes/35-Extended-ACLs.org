@@ -1,2 +1,48 @@
 * Day 35 - Extended ACLs
 # Beinning of Volume 2
+[[docview:../ccna_jit_notes.pdf::232][PDF · 232–239]]
+** Matching Traffic
+- Extended ACLs can match protocol, source and destination addresses, and TCP or UDP ports. Place them close to the source.
+- Use eq for one port, lt or gt for ports below or above a value and range for an inclusive interval.
+- In =permit tcp any host 192.168.1.10 eq 443= the port follows the destination, so the entry matches traffic to TCP port 443 on that host.
+** Named ACLs
+- Enter =ip access-list extended WEB= to edit the list. Sequence numbers allow an entry to be inserted before a broader match.
+- Use =show access-lists= to check order and match counts. Verify the interface and direction with =show ip interface=.
+** Edit and test an ordered list
+=ip access-list resequence SERVICES 10 10= renumbers the existing entries
+starting at 10, leaving gaps of 10. In ACL configuration mode, =no 30=
+removes just sequence 30. Verify ordering and counters after edits.
+
+Predict the first match for the unmodified SERVICES lab below. All packets
+enter R1 from 192.168.10.8.
+
+| Destination   | Traffic      | First match | Action |
+|---------------+--------------+-------------+--------|
+| 192.168.20.53 | UDP port 53  |          10 | Permit |
+| 192.168.20.53 | TCP port 53  |          20 | Permit |
+| 192.168.20.53 | TCP port 443 |          30 | Permit |
+| 192.168.20.53 | ICMP echo    |          40 | Deny   |
+| 192.168.20.54 | ICMP echo    |          50 | Permit |
+
+** Extended IPv4 ACL
+:PROPERTIES:
+:CUSTOM_ID: lab-26
+:END:
+On R1, allow LAN 10 to use DNS and HTTPS on 192.168.20.53, deny its other IPv4 traffic to that server and leave other destinations reachable. ACLs evaluate each packet independently.
+*** R1
+#+begin_example
+configure terminal
+ip access-list extended SERVICES
+ 10 permit udp 192.168.10.0 0.0.0.255 host 192.168.20.53 eq 53
+ 20 permit tcp 192.168.10.0 0.0.0.255 host 192.168.20.53 eq 53
+ 30 permit tcp 192.168.10.0 0.0.0.255 host 192.168.20.53 eq 443
+ 40 deny ip 192.168.10.0 0.0.0.255 host 192.168.20.53
+ 50 permit ip any any
+ exit
+interface g0/1
+ ip access-group SERVICES in
+end
+show access-lists
+#+end_example
+From LAN 10, a DNS lookup can succeed while ping to the same server increments line 40. Moving line 50 above line 40 would bypass that deny.
+[[file:../ccna_agent_copy.org::#ios-26][Command functions]]

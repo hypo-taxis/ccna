@@ -1,1 +1,46 @@
 * Day 45 - NAT (Part 2)
+[[docview:../ccna_jit_notes.pdf::307][PDF · 307–314]]
+** Dynamic NAT
+- An ACL identifies inside addresses eligible for translation. A NAT pool supplies available global addresses.
+- Dynamic NAT assigns a temporary one-to-one mapping. When the pool runs out, new hosts must wait for a mapping to expire.
+** Port Address Translation (PAT)
+- PAT allows several hosts to share one global address. The router tracks port numbers so replies reach the correct inside host.
+- =ip nat inside source list 1 interface g0/0 overload= uses the outside interface address for traffic matched by ACL 1.
+- Check local and global addresses with =show ip nat translations=. Use =show ip nat statistics= to check interfaces, hits and misses.
+** Pool exhaustion and port reuse
+The PUBLIC pool below contains .20, .21 and .22. Once three inside hosts
+hold those translations, a fourth cannot obtain one until a mapping is
+released. With interface overload, compare two simultaneous sessions.
+
+#+begin_example
+Pro  Inside global        Inside local          Outside local   Outside global
+tcp  198.51.100.2:50000   192.168.10.10:50000   192.0.2.80:443  192.0.2.80:443
+tcp  198.51.100.2:50001   192.168.10.11:50000   192.0.2.80:443  192.0.2.80:443
+#+end_example
+A return segment to TCP 50001 goes to 192.168.10.11 port 50000. A port
+can be preserved when available. The overload table resolves collisions.
+
+** Dynamic NAT and PAT
+:PROPERTIES:
+:CUSTOM_ID: lab-36
+:END:
+Start each alternative with Day 44’s interface roles and default route only. ACL 1 selects translation candidates. Excluded packets are still subject to normal routing and filtering.
+*** Pool with three addresses
+#+begin_example
+configure terminal
+access-list 1 permit 192.168.10.0 0.0.0.255
+ip nat pool PUBLIC 203.0.113.20 203.0.113.22 netmask 255.255.255.0
+ip nat inside source list 1 pool PUBLIC
+end
+show ip nat statistics
+#+end_example
+*** Separate PAT exercise
+#+begin_example
+configure terminal
+access-list 1 permit 192.168.10.0 0.0.0.255
+ip nat inside source list 1 interface g0/0 overload
+end
+show ip nat translations
+#+end_example
+Initiate connections from two clients to the same outside service. If both choose TCP source port 50000, PAT can assign 50000 and 50001 on the WAN. Use the translated port to trace each reply.
+[[file:../ccna_agent_copy.org::#ios-36][Command functions]]

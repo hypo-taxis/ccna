@@ -1,3 +1,39 @@
 * Day 63 - Ansible, Puppet, Chef
+[[docview:../ccna_jit_notes.pdf::450][PDF · 450–454]]
+** Configuration Drift
+- Individual changes can gradually move a device away from the standard configuration. Templates keep common settings consistent while allowing unique hostnames and IP addresses.
+- Provisioning applies the intended configuration. Comparing actual settings with the template helps identify drift.
+** Ansible
+- Ansible is agentless. A control node pushes tasks to managed devices, commonly over SSH. The inventory identifies hosts and groups.
+- YAML playbooks organize plays and tasks. Modules perform individual operations. Jinja2 templates insert device-specific variables.
+** Puppet
+- Puppet normally uses an agent and a pull model. The agent retrieves a catalog describing the desired state and applies it locally.
+- Manifests define resources in Puppet's declarative language. Modules group related files and configuration.
+** Chef
+- Chef uses a pull model. The client retrieves configuration from the Chef server and applies it to the node.
+- Resources describe configuration objects. Recipes group resources and cookbooks group related recipes. Chef uses a Ruby-based language.
+** Compare the configuration workflows
+#+begin_example
+Ansible   inventory + variables + template --> playbook tasks --> devices
+Puppet    manifests --> compiled catalog <-- requested by agent
+Chef      cookbooks + node run-list <------- requested by client
+#+end_example
+| Tool    | Initiator in the course example | Files or objects to recognize        |
+|---------+---------------------------------+--------------------------------------|
+| Ansible | Control node pushes over SSH    | Inventory, YAML playbook, Jinja2     |
+| Puppet  | Agent pulls over HTTPS          | Manifest, resource, catalog          |
+| Chef    | Client pulls over HTTPS         | Resource, recipe, cookbook, run-list |
+
+- The inventory selects devices. A template such as =hostname {{ name }}=
+  produces =hostname SW1= when the variable name has value SW1. A separate
+  variables file can supply different values for SW2.
+- The Puppet agent normally contacts its server on TCP 8140. A proxy can
+  manage a device that cannot run an agent. In Chef the run-list orders
+  recipes to apply. Compare the [[docview:../ccna_jit_notes.pdf::454][course summary chart]] with the direction
+  of each request above.
+
+** Verify an automated change
+- Read the current VLAN membership, apply the intended access VLAN only where it differs, then read the operational switchport state. Compare the result with the Day 16 lab.
+- A second run with identical intent should report no change for an idempotent task. A successful SSH transport only proves the controller reached the device. Check the actual port and VLAN before declaring success.
 
 Note: All em dashes in this document were human generated.

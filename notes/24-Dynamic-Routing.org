@@ -1,1 +1,63 @@
 * Day 24 - Dynamic Routing
+[[docview:../ccna_jit_notes.pdf::149][PDF · 149–159]]
+** Route Selection
+- Routers exchange reachability information and adjust their routes when the topology changes.
+- An IGP operates within an autonomous system (AS). An EGP such as BGP exchanges routes between autonomous systems.
+- Distance vector routers learn routes from neighbors. Link state routers build a map of the network and calculate the shortest paths.
+** Metric and Administrative Distance (AD)
+- A routing protocol uses its metric to compare paths to the same prefix. Equal-cost paths can share traffic.
+- When different routing sources offer the same prefix, the lower AD wins. Connected = 0, static = 1, internal EIGRP = 90, OSPF = 110, RIP = 120.
+- For forwarding, the longest matching prefix wins. A /32 host route takes precedence over a matching /24 network route.
+** Floating Static Routes
+- Set the static route's AD higher than the preferred route's AD. If the preferred route disappears, the router installs the backup.
+** Choose a route, then forward a packet
+| Source         | Default IOS AD | How the path is evaluated      |
+|----------------+----------------+--------------------------------|
+| Connected      |              0 | Interface and prefix           |
+| Static         |              1 | Configured next hop or exit    |
+| External BGP   |             20 | Path attributes and policy     |
+| Internal EIGRP |             90 | Bandwidth and delay by default |
+| OSPF           |            110 | Sum of outgoing costs          |
+| IS-IS          |            115 | Link costs                     |
+| RIP            |            120 | Hop count                      |
+| External EIGRP |            170 | Redistributed into EIGRP       |
+| Internal BGP   |            200 | Path attributes and policy     |
+
+For 192.168.4.0/24 the [[docview:../ccna_jit_notes.pdf::157][Day 24 route comparison]] gives EIGRP metric
+33280 and OSPF cost 30. Internal EIGRP wins on AD, 90 versus 110.
+Those two metrics use different units. AD 255 excludes a route.
+
+#+begin_example
+Installed prefix       Source          Destination 192.168.4.200
+192.168.4.0/24         EIGRP [90/33280]       matches
+192.168.4.128/25       OSPF  [110/30]         matches, longest prefix wins
+0.0.0.0/0              static [1/0]           matches
+#+end_example
+A floating static for the same /24 with AD 130 waits behind either IGP.
+It becomes eligible when both withdraw the /24 and its next hop resolves.
+
+** BGP path exchange
+:PROPERTIES:
+:CUSTOM_ID: lab-12
+:END:
+eBGP exchanges prefixes across autonomous systems. iBGP carries BGP routes within one AS. Peers open TCP 179, exchange OPEN and KEEPALIVE messages, then send UPDATEs with reachable or withdrawn prefixes. NOTIFICATION reports errors. AS_PATH helps detect loops. LOCAL_PREF expresses preference inside an AS.
+*** R1 using the Day 8 links
+#+begin_example
+configure terminal
+router bgp 65001
+ neighbor 10.0.12.2 remote-as 65002
+ network 192.168.10.0 mask 255.255.255.0
+end
+#+end_example
+*** R2
+#+begin_example
+configure terminal
+router bgp 65002
+ neighbor 10.0.12.1 remote-as 65001
+ network 192.168.20.0 mask 255.255.255.0
+end
+show ip bgp summary
+show ip bgp
+#+end_example
+Use classic IOS with IPv4 unicast enabled by default. A number under State/PfxRcd indicates an established session. Compare the BGP table with the installed routing table.
+[[file:../ccna_agent_copy.org::#ios-12][Command functions]]

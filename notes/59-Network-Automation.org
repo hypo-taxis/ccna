@@ -1,1 +1,36 @@
 * Day 59 - Network Automation
+[[docview:../ccna_jit_notes.pdf::428][PDF · 428–434]]
+** Manual Configuration and Automation
+- Configuring devices one at a time takes longer as the network grows. Small differences in repeated commands make troubleshooting harder.
+- Automation applies repeatable changes to groups of devices and collects operational information for verification.
+** Network Planes
+- The data plane forwards frames and packets. The control plane learns routes and builds forwarding information. The management plane handles configuration and monitoring.
+- A controller exposes a northbound interface to applications and uses southbound interfaces to communicate with devices.
+** From a configuration change to a forwarded packet
+#+begin_example
+Management     Engineer or automation configures OSPF and reads status
+                                    |
+Control        Hellos -> LSDB -> SPF -> routing table
+                                    |
+Data           Packet -> forwarding lookup -> rewrite -> egress port
+#+end_example
+The control plane programs forwarding information. A hardware forwarding
+engine can use an ASIC for fast lookups and rewrites. CAM supports exact
+matches such as MAC addresses. TCAM supports masked matches such as
+prefixes and ACL entries. A transit packet can use these tables without
+asking the CPU to rerun SPF.
+
+** NETCONF and YANG
+:PROPERTIES:
+:CUSTOM_ID: lab-48
+:END:
+YANG defines data nodes, types and constraints. NETCONF carries XML RPCs over SSH, normally TCP 830. Client and server exchange hello messages listing capabilities. A get-config RPC reads configuration, get can include operational state and edit-config changes a supported datastore. A message ID connects an rpc-reply to its request.
+*** Management-only IOS XE lab with SSH keys and authorized AAA user
+#+begin_example
+configure terminal
+netconf-yang
+end
+show netconf-yang sessions
+#+end_example
+Connect an authorized client and compare its session ID with IOS XE. Only use candidate and commit if the server advertises candidate support. An empty session list can simply mean no client is connected.
+[[file:../ccna_agent_copy.org::#ios-48][Command functions]]

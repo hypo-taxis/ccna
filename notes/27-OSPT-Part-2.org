@@ -1,1 +1,43 @@
-* Day 27 - OSPT (Part 2)
+* Day 27 - OSPF (Part 2)
+[[docview:../ccna_jit_notes.pdf::175][PDF · 175–182]]
+** Cost
+- Divide the reference bandwidth by the interface bandwidth. The minimum cost is 1. Add the outgoing interface costs along the path.
+- With the default 100 Mbps reference, a 10 Mbps link costs 10. Both 100 Mbps and 1 Gbps links cost 1.
+- Use the same =auto-cost reference-bandwidth= value in Mbps on all routers. Override an interface's cost with =ip ospf cost=.
+** Neighbor States
+- Down → Init → 2-Way. A Hello has arrived in Init. Seeing the local router ID in the neighbor's Hello confirms two-way communication.
+- ExStart → Exchange. Routers negotiate roles and sequence numbers, then exchange database descriptions (DBDs).
+- Loading → Full. Link-state requests (LSRs) ask for missing LSAs. Updates (LSUs) carry the LSAs and LSAcks acknowledge them.
+** Match packet captures to adjacency states
+#+begin_example
+R1                                                  R2
+ |------ Hello (1) --------------------------------->| Init on R2
+ |<----- Hello listing R1 (1) -----------------------| 2-Way on R1
+ |<----- Database Description (2) ------------------->| ExStart, Exchange
+ |------ Link State Request (3) -------------------->| Loading
+ |<----- Link State Update (4), requested LSAs ------|
+ |------ Link State Acknowledgment (5) ------------->| Full when synced
+#+end_example
+The higher router ID leads DBD sequencing. Either side may request LSAs.
+On a typical broadcast Ethernet segment a Hello arrives every 10 seconds
+and resets the 40-second Dead timer. Full peers still exchange Hellos.
+
+** OSPF path cost
+:PROPERTIES:
+:CUSTOM_ID: lab-16
+:END:
+Continue Day 26. Sequence numbers and ages distinguish newer LSAs from stale copies. Flooding synchronizes the database, then SPF calculates the lowest total cost. A changed metric can alter the best path without changing a neighbor’s state.
+*** R1
+#+begin_example
+configure terminal
+router ospf 1
+ auto-cost reference-bandwidth 10000
+ exit
+interface g0/0
+ ip ospf cost 25
+end
+show ip ospf interface g0/0
+show ip ospf database
+#+end_example
+Set the same reference on R2 under process 2. With a 1 Gbps R2 LAN, R1’s total cost to that LAN becomes 25 + 10 = 35. The reverse metric can differ.
+[[file:../ccna_agent_copy.org::#ios-16][Command functions]]
