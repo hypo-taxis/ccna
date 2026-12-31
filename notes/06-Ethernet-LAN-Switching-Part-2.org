@@ -1,0 +1,42 @@
+* Day 6 - Ethernet LAN Switching (Part 2)
+** Header Frames
+- Minumum size for an Ethernet Frame (Header + Packet + Trailer) is 64 bytes.
+- If the payload is less than 46 bytes, padding bytes are added.
+** ARP (Address Resolution Protol)
+- When a PC wants to send a packet to a destination with a known IP Address but unknown MAC address, it sends an ARP Request to learn that destinations MAC Address.
+- Consists of Two messages:
+  - ARP Request (Source Message)
+  - ARP Reply (Destination Message)
+- ARP Request is broadcast; Sent to all hosts on network, excepting the sender.
+- ARP Request Frame Contents:
+  - Source IP
+  - Destination IP
+  - Source MAC
+  - Broadcast MAC: FFFF.FFFF.FFFF.FFFF
+- ARP Reply Frame Contents:
+  - Source IP
+  - Destination IP
+  - Source MAC
+  - Destination MAC Address
+  - Known Unicast Frame - Sent only to the host that sent ARP Request.
+** Ping
+- Network utility used to test reachability.
+- Measures round-trip time.
+- Uses to message:
+  - ICMP echo request
+  - ICMP echo reply
+- Unicast
+- Cisco IOS sends byte requests/reqplies
+** Useful Commands
+*** ARP Table
+- arp -a to view arp table (Windows)
+- ip -r neigh show (Linux)
+- Internet Address = IP (L3)
+- Physical = MAC(L2)
+- Type:
+  - Static = default entry
+  - dynamic = learned via ARP.
+*** MAC Table
+- SW1# show mac address-table
+- SW1# clear mac address-table dynamic
+- SW1# clear mac address-table dynamic interface

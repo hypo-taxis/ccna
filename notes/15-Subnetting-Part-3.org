@@ -1,0 +1,52 @@
+* Day 15 - Subnetting Part 3
+- The process of subnetting Classes A, B, And C networks is identical.
+** Subnetting Class A Networks
+- Given a 10.0.0.0/8 network, you must create 2000 subnets which will be
+  distributed to various enterprises. What prefix Length must you use?
+  - /19
+  - 2^13 = 8190 hosts per subnet.
+** Variable Length Subnet Masks (VLSM)
+- VLSM is the process of creating subnets of different sizes.
+*** Subnet The Following Four LAN's
+- Tokyo LAN A w/ 110 Hosts
+- Tokyo LAN B w/ 8 Hosts
+- Toronto LAN A w/ 29 Hosts
+- Toronto LAN B with 45 hosts.
+**** Tokyo LAN A
+- Network Address: 192.168.1.0/25
+- Broadcast Address: 192.168.1.127/25
+- First Usable: 192.168.1.1/25
+- Last Usable 192.168.1.126/25
+- Total Number of Usable Hosts: 126
+- Since Tokyo LAN A is 192.168.1.127, the next subnet starts at 192.168.1.128
+**** Toronto LAN B
+- Network Address: 192.168.1.128/26
+- Broadcast Address: 192.168.1.191/26
+- First Usable: 192.168.1.129/26
+- Last Usable: 192.168.1.190/26
+- Total Number of Usable Hosts: 62
+- We need to borrow enough for 45 hosts.
+**** Toronto LAN A
+- Network Address: 192.168.1.192/27
+- Broadcast Address: 192.168.1.223/27
+- First Usable: 192.168.1.193/27
+- Last Usable: 192.168.1.222/27
+- Total Number of Usable Hosts: 30
+**** Tokyo LAN B
+- Network Address: 192.168.1.224/28
+- Broadcast Address: 192.168.1.239/28
+- First Usable: 192.168.1.225/28
+- Last Usable: 192.168.1.238/28
+- Total Number of Usable Hosts
+*** VLSM Lab
+**** Spec:
+- Subnet the 192.168.5.0/24 network to provide sufficient addressing for each LAN.
+  - Also the P-P connection between R1-R2
+  - Assign the first usable address to the PC in each LAN.
+  - Assign the last usable address to the routers interface.
+  - Configure static routes.
+- 192.168.5.0/24
+- LAN1: 45 Hosts
+- LAN2: 64 Hosts
+- LAN3: 14 Hosts
+- LAN4: 9 Hosts

@@ -1,0 +1,57 @@
+* Day 5 - Ethernet LAN Switching (Part 1)
+** Data Link (L2)
+- Provides node-to-node connectivity and data transfer (PC to switch, switch to
+  router, router to router).
+- Defines how data is formatted for transmission over a physical medium (UTP, Fiber).
+- Detects and (possibly) corrects Physical Layer errors.
+- Users Layer 2 addressing.
+- Switches operate at Layer 2.
+** LAN
+- Network contained in relatively small area.
+- Routers are used to connect separate LANS.
+** Ethernet Frame
+- Ethernet Trailer | Packet | Ethernet Header
+- Header contains five fields:
+  - Field(bytes): Preamble(7) | SFD(1) | Destination(6) | Source(6) | Type(2) |
+- Trailer contains single field.
+  - Field(bytes): FCS - Frame Check Sequence (4).
+- 26 bytes (header + trailer)
+*** Preamble
+- Length: 7 bytes, 56 bits.
+- Alternating 1's and 0's.
+- 10101010 * 7
+- Allows devices to syncronize their receiver clocks.
+*** SFD (Start Frame Delimiter)
+- Length: 1 byte (8 bits).
+- 10101011
+- Marks end of the preamble and beginning of the rest of the frame.
+*** Destination and Source
+- Later 2 Address
+- Indicates devices sending and receiving frame.
+- MAC = Media Access Control 6 byte (48-bit) address of physical device.
+*** Type/Lenhth
+- 2 bytes (16-bit) field.
+- Value of 1500 of less in this field indicates length of encansulated packet in bytes.
+- Value of 1536 or greater in this field type of encapsulated packet and length
+  is determined by other methods.
+- IPv4 = 0x0800 (hexadecimal) = 2048 in decimal.
+- IPv6 = 0x86DD (hexadecimal) 34525 in decimal.
+- Layer 3 protocol used in the encapsulated packet, which is almost always IPv4 or IPv6
+*** Trailer
+- Frame Check Sequence.
+- 4 bytes (32 bits) in length.
+- Detects corrupted data by running cyclic redundancy check algo over received data.
+** MAC Addresses
+- 6 byte 48-bit physical addresses assigned to device when manufacturered.
+- Burned into NIC.
+- Globally unique.
+- First three bytes are Organizationally Unique Identifier (OUI).
+- Last 3 byes are unique to the device itself.
+- Written as 12 hexadecimal characters.
+*** MAC Table
+- Each switch stores a dynamically learned MAC table, using the source MAC
+  addresses of received frames.
+- When a switch doesn't know the destination MAC address of a frame (unknown unicast frame), it is forced to flood the frame.
+- When a destination MAC address is recognized by an entry in the MAC table, the frame is
+  forwarded to the destination.
+- Dynamic MAC addresses are removed from the MAC table after 5 minutes of inactivity.

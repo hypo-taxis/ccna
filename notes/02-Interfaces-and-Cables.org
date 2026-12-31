@@ -1,0 +1,57 @@
+* Day 2 - Interfaces and Cables
+** Ethernet
+- A collection of network standards and protocols, which provide common
+  communication standards over network, and provide common hardware standards to
+  allow connectivity between devices. Connections between devices operate at a
+  speed measured in bits-per-second.
+    | Size           | # of Bits         |
+    |----------------+-------------------|
+    | 1 Kilobit (Kb) | 1,000             |
+    | 1 Megabit (Mb) | 1,000,000         |
+    | 1 Gigabit (Gb) | 1,000,000,000     |
+    | 1 Terabit (Tb) | 1,000,000,000,000 |
+*** Standards:
+- Ethernet was defined in the IEEE (Institute of Electrical and Electronics
+  Engineers) 802.3 standard in 1983.
+ | Speed     | Common Name         | Standard | Cable Type | Max Tx Distance |
+ |-----------+---------------------+----------+------------+-----------------|
+ | 10 Mbps   | Ethernet            | 802.3i   | 10BASE-T   | 100m            |
+ | 1000 Mbps | Fast Ethernet       | 802.3u   | 100BASE-T  | 100m            |
+ | 1 Gbps    | Gigabit Ethernet    | 802.3ab  | 1000BASE-T | 100m            |
+ | 10 Gbps   | 10 Gigabit Ethernet | 802.3an  | 10GBASE-T  | 100m            |
+*** UTP Cables
+- Unshielded Twisted Pair uses copper cables which are twisted to protect
+  against EMI. UTP types include Cat3, Cat5, Cat5e, Cat6, and Cat6a (shielded).
+  Part use for Cat5e is dependent upon use case, whereas Cat6 uses all four
+  pairs. Duplex and Half-Duplex communication types describe unidirectional and
+  bidirectional transmission with Full Duplex providing simultaneous
+  bidirectional communication.
+**** Connection Interfaces
+- Straight-through cables used to connect switches, PCs and switches.
+  Crossover-Cables are used to connect similar devices. Most modern equipment
+  has AUTO MDI-X which automatically detects which pins their neighbor is
+  transmitting on and adjusts their receiver pins accordingly.
+ | Device Type | Tx Pins | Rx Pins |
+ |-------------+---------+---------|
+ | Router      | 1/2     | 3/6     |
+ | Firewall    | 1/2     | 3/6     |
+ | PC          | 1/2     | 3/6     |
+ | Switch      | 3/6     | 1/2     |
+*** Fiber-Optic Cabling
+- Fiber-Optic cabling standards are defined in IEEE 802.3ae, and uses SFPs to connect
+  fiber-optic cables to switches and routers. The four components of a
+  fiber-optic cable are the: Fiberglass core, reflective cladding, protective
+  buffer, and outer jacket. Types of fiber-optic cable are single-mode, which is
+  narrower than multi-mode. Light enters at a slight angle, and allows for
+  longer cable lengths that UTP and multi-mode fiber, and tends to be more
+  expensize due to higher cost for laser-based SFP transmitters. The core of
+  multi-mode fiber is wider than in single-mode, allowing multiple angles of
+  light to enter the core simultaneously. Cable lengths are shorter with
+  multi-mode than for single-mode, and tends to be cheaper.
+**** Standards
+| Speed       | Standard | Connection Speed | Mode Support     | Max Tx Distance |
+|-------------+----------+------------------+------------------+-----------------|
+| 1000BASE-LX | 802.3z   | 1 Gbps           | Multimode/Single | 500m(M)/5km(S)  |
+| 10GBASE-SR  | 802.3ae  | 10 Gbps          | Multimode        | 400 Meters      |
+| 10GBASE-LR  | 802.3ae  | 10Gbps           | Single           | 10km            |
+| 10GBASE-ER  | 802.3ae  | 10Gbps           | Single           | 30km            |

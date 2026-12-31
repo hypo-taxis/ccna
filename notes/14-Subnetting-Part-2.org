@@ -1,0 +1,99 @@
+* Day 14 - Subnetting Part 2
+- Subnetting Practice Questions (Class C)
+- Subnetting Class B Networks
+**
+| Subnets/Hosts(Class C) |                   |                 |
+| Prefix Length          | Number of Subnets | Number of Hosts |
+| /25                    |                 2 |             126 |
+| /26                    |                 4 |              62 |
+| /27                    |                 8 |              30 |
+| /28                    |                16 |              14 |
+| /29                    |                32 |               6 |
+| /30                    |                64 |               2 |
+| /31                    |               128 |            0(2) |
+| /32                    |               256 |            0(1) |
+** Divide 192.168.1.0/24 Into Four Subnets That Can Accomodate 45 Hosts Each
+- If you find the broadcast address of Subnet 1, the next address is the network
+  address of Subnet 2. Repeat the process for Subnet 3 and Subnet 4.
+| Subnet 1 (Dec) |          192. |     168. |       1. | 0/26      |
+|----------------+---------------+----------+----------+-----------|
+| Binary         | 1100 0.0.0.0. | 10101000 | 00000001 | 00 000000 |
+- To find Broadcast Address, flip all Network Addresses in the Host Portion to 1:
+  - 192.168.1.0/26
+  - 11000.0.0.0.10101000.00000001.00000000
+  - Flip all bits in host portion: 11000000.10101000.00000001.00111111
+  - 192.168.1.63
+  - Range: 192.168.1.0 - 192.168.1.63
+- Subnet 2:
+  - 192.168.1.64/26
+  - 11000000.10101000.00000001.01000000
+  - Broadcast: 192.168.1.127
+- Subnet 3:
+  - 192.168.1.128/26
+  - 11000000.10101000.00000001.10000000
+  - Broadcast Address: 192.168.1.191
+- Subnet 4:
+  - 192.168.1.192/26
+  - 11000000.10101000.00000001.11000000
+  - Broadcast Address: 192.168.1.255
+*** Subnetting Practice
+**** Divide 192.168.255.0/24 Into Five Equally Sized Subnets
+- Borrow three bits from host portion of IP Address
+  - 192.168.255.0/27
+    - 000 00000
+  - 32 Hosts per subnet
+  - 192.168.255.0/27 - 192.168.255.31
+  - 192.168.255.32/27 - 192.168.255.63
+  - 192.168.255.64/27 - 192.168.255.95
+  - 192.168.255.96/27 - 192.168.255.128
+  - 192.168.255.192/27
+  - 192.168.255.224/27
+**** What Subnet Does Host 1992.168.5.57/27 Belong To?
+- 11000000.10101000.00000101
+- Host ID: 00111001
+- 3 Bits borrowed from Network portion.
+- 001.11001
+- Flip all bits in host portion to 0.
+- 0010000
+- 192.168.5.32/27
+*** Subnet/Hosts (Class C)
+| Prefix Length | N Subnets | N Hosts |
+|---------------+-----------+---------|
+| /25           |         2 |     126 |
+| /26           |         4 |      62 |
+| /27           |         8 |      30 |
+| /28           |        16 |      14 |
+| /29           |        32 |       6 |
+| /30           |        64 |       2 |
+| /31           |       128 |    0(2) |
+| /32           |       256 |    0(1) |
+*** Subnetting Class B Networks
+- You have been given the 172.16.0.0/16 Network. You are asked to create 80 Subnets
+  for your company's various LAN's. What prefix length should you use?
+  - 172.16.0.0/23 = 80 Subnets = 7 Bits From Host Portion
+  - 10101100.00010000.00000000.00000000
+  - 10101100.00010000.11111110.00000000
+- You have been given the 172.22.0.0/16 network. You are required to divide the
+  network into 500 separate subnets. What prefix length should you use?
+  - 172.22.0.0/25, borrowing 9 bits from host portion.
+- You have been given the 172.18.0.0/16 Network. Your company requires 250 subnets with the same number of hosts per subnet. What prefix length should you use?
+  - 172.18.0.0/24, 256 subnets, 8 Host bits = 256 hosts per subnet.
+- What subnet does host 172.25.217.192/21 belong to?
+  - 172.25.216.0
+| Prefix Length | N Subnnets | N Hosts |
+|---------------+------------+---------|
+| /17           |          2 |   32766 |
+| /18           |          4 |   16382 |
+| /19           |          8 |    8190 |
+| /20           |         16 |    4094 |
+| /21           |         32 |    2044 |
+| /22           |         64 |    1022 |
+| /23           |        128 |     510 |
+| /24           |        256 |     254 |
+| /25           |        512 |     126 |
+| /26           |       1024 |      62 |
+| /27           |       2048 |      30 |
+| /28           |       4096 |      14 |
+| /29           |       8192 |       6 |
+| /31           |      32768 |    0(2) |
+| /32           |      65536 |    0(1) |

@@ -1,0 +1,68 @@
+* Day 19 - DTP/VTP
+** DTP (Dynamic Trunking Protocol)
+- DTP allows switches to negotiate the status of their switchports without
+  manual configuration to be access or trunk ports. It is enabled by default on
+  all Cisco switches. DTP should be disabled on all switchports for security purposes.
+- SW(config-if)# switchport mode dynamic?
+  - auto, desirable
+- Dynamic Desirable mode will actively try to create a trunk port between other
+  cisco switches. It will do so if connected to another switchport in the
+  following modes: switchport mode trunk, switchport mode dynamic desirable,
+  switchport mode dynamic auto.
+- If the other interface is set to "static access", access mode, it will be an access port.
+- Dynamic Auto will not actively try to form a trunk port with other switches It
+  will form a trunk with a switchport in the following modes: switchport mode
+  trunk, switchport mode dynamic desirable.
+- Trunk to Access connection will result in mismatched modes and will result in error.
+- Administrative Mode Compatibility Chart
+ | Administrative Mode | Trunk | Dynamic Desireable | Access | Dynamic Auto |
+ |---------------------+-------+--------------------+--------+--------------|
+ | Trunk               | Trunk | Trunk              | X      | Trunk        |
+ | Dynamic Desireable  | Trunk | Trunk              | Access | Trunk        |
+ | Access              | X     | Access             | Access | Access       |
+ | Dynamic Auto        | Trunk | Trunk              | Access | Access       |
+- The default administrative modes on older switches is dynamic desireable, and auto on
+  newer switches.
+- [switchport nonnegotiate] and [switchport mode access] commands will disable
+  DTP negotiation on an interface.
+- Disable DTP on all switchports and manually configure them as access or
+  trunk ports.
+** Encapsulation
+- Switches that support 802.1Q and ISL trunk encapsulation enable auto-negotiation by default. When both switches support ISL, they select ISL.
+- Switches send DTP frames in VLAN1 when using ISL, or the Native VLAN when using 802.1Q.
+** VTP (VLAN Trunking Protocol)
+- In privilege exec mode
+  - show vtp status
+- Protocol for configuring VLANs on a central switch.
+- A server that other switches sync to (auto configured by connection).
+- Other switches (VTP clients) will syncronize their VLAN database to the server.
+- Designed for large networks with multiple VLANs and reduces manual configuration.
+- Rarely used. Do not use it.
+- Three VTP Versions:
+  - V1: Does not support extended vlan range 1006-4095.
+  - V2: Does not support extended vlan range 1006-4094. Supports token ring VLANs.
+  - V3: Supports extended VLAN range 1006-4094. Clients store VLAN database in NVRAM.
+- Three VTP Modes:
+  - Server
+  - Client
+  - Transparent
+- Cisco switches operate in VTP server mode by default.
+*** VTP Servers
+- Can add/modify/delete VLANs.
+- Store the VLAN database in NVRAM.
+- Increase Revision Number every time VLAN is added, modified, or deleted.
+- One danger of VTP is that connecting an old switch with a higher revision number is that all switches in the broadcast domain will synchronize their VLAN databases to switch VTP clients if the VTP domain name matches.
+- Advertises latest version of VLAN database on trunk interfaces.
+- VTP clients sync their VLAN database to it.
+- VTP clients cannot add/modify/deleted VLANs. Do not store VLAN dBase in NVRAM
+  unless they are VTP 3 Clients. They synchronize their VLAN dBase to the server
+  with the highest version number in their VTP Domain, and advertise their VLAN
+  dBase and forward VTP advertisements to other clients over trunk ports.
+- VTP servers also function as VTP clients, therefore a VTP server will
+  synchronize to another VTP server with a higher revision number.
+- VTP Transparent Mode does not participate sync VLAN DBase, maintains its own
+  VLAN dBase in NVRAM, can add/modify/delete VLANs, won't advertise to other
+  switches, and will forward CTP advertisements to switches in the same domain.
+- VTP Domains: IF a switch with no VTP domain receives a VTP advertisement with a VTP domain name, it will automatically join that VTP domain.
+- There are two ways to reset a revision number to 0: Change VTP Domain to an unused domain, or change VTP mode to transparent.
+- Changing the version number will force sync/update all connected switches to the latest Version.

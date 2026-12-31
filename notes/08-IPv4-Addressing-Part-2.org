@@ -1,0 +1,49 @@
+* Day 8 - IPv4 Addressing (Part 2)
+** Maximum Hosts Per Network
+*** Class C Network
+- 192.168.1.0/24 (Gives a range of 0 -> 255)
+- Host portion of Class C network = 8 bits = 256 hosts.
+- 192.168.1.0 (Network ID) / 192.168.1.255 (Broadcast Address) reserved.
+- 254 maximum hosts.
+*** Class B Network
+- 172.16.0.0/16 -> 172.16.255.255/16
+- Host Portion = 24 bits = 2 ** 24 = 65536
+- 2 ** 24 - 2 = 16,777,214 Hosts
+*** Formula For Calculating N of Hosts on Network
+- 2 ^ n - 2 where n = number of HOST bits.
+*** First / Last Usable Addresses
+- Class C Network
+  - 192.168.1.0/24 (Network Address)
+  - 192.168.1.1/24 = First Usable Address
+  - 192.168.1.254/24 = Last Usable Address
+- Class B Network
+  - 172.16.0.0/16
+  - 172.16.0.1/16 First Usable Address
+  - 172.16.255.254/16 Last Usable Address
+- Class A Network
+  - 10.0.0.0/8 (Network Address)
+    - 10.0.0.1/8 First Usable Address
+    - 10.255.255.255/8 (Broadcast Address)
+** Cisco CLI Configuration
+- R1>enable
+- R1#show ip interface brief
+  - Lists the interfaces, IP Addresses, Method, Status, Protocol.
+    - Interface:
+      - What port interfaces are available/connected.
+    - IP Address:
+      - What IP Address is assigned.
+    - Method:
+      - Method of IP assignment.
+    - Status (Layer 1 Status):
+      - Current status of interface
+      - "administratively down" interface has been disabled with "shutdown" command.
+- Administratively down is the default status of Cisco Router interfaces.
+- Cisco switch interfaces are not administratively down by default.
+- R1#conf t // Enters interface configuration mode.
+- R1(config)# interface g0/0 // Selects interface
+- R1(config-if)#ip address 10.255.255.254 255.0.0.0 // Config IP/Subnet Mask
+- R1(config-if)#no shutdown // enables device.
+- 'show interfaces'
+  - Shows layer 1 and layer 2 information about interface.
+  - MAC Address
+  - IP Address

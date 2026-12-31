@@ -1,0 +1,21 @@
+* Day 1 - Networking Devices
+** What is a network.
+- A network is a digital telecommunications network that allows nodes to share
+  resources.
+- Client: Device that accesses a service made available by a server.
+- Server: Device that provides functions or services for clients.
+  - Note: The same device can be a client in some situations and a server in others.
+*** Switches (L2)
+- Switches provide connectivity to hosts within the same LAN. Examples
+  include: Cisco Catalyst 9200 and Catalyst 3650.
+*** Routers (L3)
+- Routers have fewer interfaces than switches and provide connectivity between
+  LANs, and send data over the internet. Examples include:
+  Cisco ISR 1000, ISR 900, ISR 400.
+*** Firewalls
+- Firewalls are security devices placed inside or outside of a network that
+  monitor and control traffic entering and exiting based on configured rules.
+  Next-Generation Firewalls include advanced filtering capabilities. Host-Based
+  firewalls are applications that filter traffic entering and exiting a host
+  machine. Examples include: Cisco ASA 5500-X, Firepower 2100, both of which are
+  next-generation.

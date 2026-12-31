@@ -1,0 +1,22 @@
+* Day 7 - IPv4 Addressing (Part 1)
+** OSI Model - Network Layer (L3)
+- Provides connectivity between hosts on different networks.
+- Provides logical (IP) addressing.
+- Provides path selection between source and destination.
+- Routers operate at L3.
+** Routing
+- Switches connect and expand networks within the same LAN.
+- Adding a router between switches splits the network, each with its own network IP.
+- Examples: 192.168.1.0/24 192.168.2.0/24
+- Routers have unique IP addresses for each interface connection.
+- The network portion of a given IP address will be the same for all hosts on a LAN.
+  - Example: 192.168.1.100 192.168.1.105 192.168.1.205
+- When a broadcast messages hits a router, it stays within the local LAN.
+** IPv4 Header
+- IPv4 is the primary L3 protocol is use today.
+- IPv4 headers contain more fields than an ethernet header.
+- Contains source and destination IP Addresses, each of which are 32 bits.
+** IPv4 Addresses
+- IP address are the dotted decimal conversion of binary numbers.
+- 192.168.1.254/24
+  - /24 means the first 24 bits represent the network portion of the address.

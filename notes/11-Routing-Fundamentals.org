@@ -1,0 +1,57 @@
+* Day 11 - Routing Fundamentals
+** Routing Fundamentals
+*** What is Routing?
+- Routing is the process that routers use to determine the path that IP packets
+  should take over a network to reach their destination.
+  - Routers store routes to all their known destinations in a routing table
+  - When routers receive packets, they look in the routing table to find the
+    best route to forward the packet.
+- There are two main routing methods
+  - Dynamic Routing: Routers use Dynamic Routing Protocols (ie: OSPF) to share
+    routing information with each other automatically and build their routing
+    tables.
+  - Static Routing: A network engineer/admin manually configures routes on the
+    route.
+- A route tells the router
+  - To send a packet to Destination X, you should send the packet to next-hop Y
+  - Or if the Destination is directly connected to the router, send the packet
+    directly to the destination.
+  - Or if the Destination is the routers own IP address, receive the packet for
+    yourself without forwarding.
+*** Pre-Configurations
+- IP Addresses can be configured on an interface by interface basis by selecting
+  the interface and manually configuring IP and subnet:
+  - R1#conf t
+  - R1(config)#interface g0/0
+  - R1(config-if)#ip address 192.168.12.1 255.255.255.0
+  - R1(config-if)#no shutdown
+- There is no need to use exit to return to global config mode before changing
+  interfaces.
+- To show interface status
+  - R1#show ip int brief
+*** Routing Table (show ip route)
+- Codes legend in the output of show ip route lists the different protocols
+  which routers can use to learn routes.
+- L - Local: Local route to actual IP address configured on an interface. (with
+  /32 netmask)
+- C - Connected: Route to the network the interface is connected to, with
+  netmask configured on the interface.
+- When you configure an IP Address on an interface and enable it with no
+  shutdown, two routes (per interface) will automatically be added to the
+  routing table:
+  - Connected, Local
+** Static Routing
+- To send packets outside of their local network, a host must send their packets to their default gateway.
+  - Route to 0.0.0.0/0, all netmasks set to 0. Includes all addresses from
+    0.0.0.0 to 255.255.255.255
+*** Static Route
+- when a router receives a frame, it de-encapsulates it and looks inside.
+- It checks the routing table for the most specific matching route.
+- If there are no matching routes, the device will drop the packet.
+- To properly forward a packet, a router needs a route to the destination network.
+**** Static Route Configuration
+- Each router in a path needs a path to the source and destination networks.
+- Static routes configure next-hops between networks in a WAN.
+- R1(config)# ip route (destination address) (netmask) (next-hop)
+- R1(config)# ip route (destination address) (netmask) (exit-interface)
+- R1(config)# ip route (destination address) (netmask) (exit-interface) (next-hop)

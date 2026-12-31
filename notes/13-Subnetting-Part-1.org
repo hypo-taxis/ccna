@@ -1,0 +1,60 @@
+* Day 13 - Subnetting Part 1
+** IP Address Classes
+| Class | First Octet (binary) | First Octet Range (decimal) |
+|-------+----------------------+-----------------------------|
+| A     |             0xxxxxxx |                       0-127 |
+| B     |             10xxxxxx |                     128-191 |
+| C     |             110xxxxx |                     192-223 |
+| D     |             1110xxxx |                     224-239 |
+| E     |             1111xxxx |                     240-255 |
+- Only Class A, B, C addresses can be assigned to a device as an IP address.
+  - Prefix Lengths: A/8, B/16, C/24
+| Class | Leading Bits | Size of NNBF | Size of RBF | N of Networks   | Addr Per Network |
+|-------+--------------+--------------+-------------+-----------------+------------------|
+| A     |            0 |            8 |          24 | 128(2^7)        | 16,777,216(2^24) |
+| B     |           10 |           16 |          16 | 16,384(2^14)    | 65,536(2^16)     |
+| C     |          110 |           24 |           8 | 2,097,152(2^21) | 256(2^8)         |
+- NNBF: Network Number Bit Field
+- RBF: Rest Bit Field
+- the IANA (Internet Assigned Numbers Authority) assigns IPv4 addresses/networks
+  to companies based on their size.
+- The problem with CLASSFUL assignment is that it led to Address waste.
+  - Ex: A company requiring 5000 addresses was assigned a Class B IP, leaving
+    60,000+ addresses unused.
+- The IETF introduced CIDR in '93 to replace classful addressing
+- CIDR (Classless Inter-Domain Routing) removed the requirements of Class A, B, C regarding size.
+- These smaller networks are called Sub-Networks or Subnets
+** How Many Usable Addresses Are There In Each Network
+- 2^n - 2 = Usable Addresses
+*** Practice examples
+- 203.0.113.0/25
+  - /25: Subnetwork bit is 25 bits.
+  - 203.0.113.0 written in binary: 1100 1011 0000 0000 0111 0001 . 0 | 000 0000
+    - Subnet prefix is first 25 bits.
+  - Flipping all the bits to 1's gives us the subnet mask for /25:
+    - 1111 1111. 1111 1111. 1111 1111.1|000 0000
+    - Equal to: 255.255.2555.128 (Last octet is 10000000 = 128 in binary)
+    - 128 + 64 + 32 + 16 = 128 + 32 + 64 + 16 = 160 + 80 + 240
+    - the subnet mask for /28 is 255.255.240 which has 16 hosts/group - 2
+      reserved for Network and Broadcast addresses.
+*** Subnetting Cheatsheet
+| Group Size  | 128 | 64  | 32  | 16  | 8   | 4   | 2   | 1   |
+| Subnet Mask | 128 | 192 | 224 | 240 | 248 | 252 | 254 | 255 |
+| CIDR        | /25 | /26 | /27 | /28 | /29 | /30 | /31 | /32 |
+| 3rd Octet   | /17 | /18 | /19 | /20 | /21 | /22 | /23 | /24 |
+| 2nd Octet   | /9  | /10 | /11 | /12 | /13 | /14 | /15 | /16 |
+| 1st Octet   | /1  | /2  | /3  | /4  | /5  | /6  | /7  | /8  |
+*** Use A Given CIDR/Mask To Find Column On Cheatsheet
+a) CIDR/Subnet Mask map to each other.
+b) Locate Group Size
+c) Increase by Group Size until you pass the Target IP (Not >=)
+d) If passing the Target IP reaches 256, increase the octect before it by one
+   and octet becomes 0, if necessary.
+   - Example: 10.2.2.256 -> 10.2.3.0
+     2. Number before target IP is NETWORK ID
+     3. Number after Target IP is NEXT NETWORK
+     4. IP Address before Next Network is BROADCAST
+     5. IP Address after Network ID is First Host
+     6. IP Address before Broadcast IP is Last Host
+     7. Group size is total # of IP Addresses
+        - Don't forget to subtrack 2 for Usable

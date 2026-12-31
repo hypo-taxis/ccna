@@ -230,7 +230,9 @@
 - spanning-tree link-type shared 
 ** Etherchannel
 - show etherchannel load-balance
-- port-channel load-balance ?
+- port-channel load-balance [config]
+** Dynamic Routing
+** RIP/EIGRP
 * Day 1 - Networking Devices
 ** What is a network.
 - A network is a digital telecommunications network that allows nodes to share

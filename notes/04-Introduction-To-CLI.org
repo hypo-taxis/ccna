@@ -1,0 +1,80 @@
+* Day 4 - Introduction To CLI
+** What is a CLI?
+- The Command Line Interface is the primary administrative interface used to
+  configure Cisco devices.
+*** How to connect to Cisco device?
+- Console Port.
+- Using a Rollover cable: DB9 serial to RJ45 or DB9 to USB.
+- Need a terminal emulator and connect via "Serial". Default settings in PuTTY.
+** Cisco Defaults
+- Speed: 9600 bits/second
+- Data Bits: 8.
+- Stop Bits: 1.
+- Parity: None.
+- Flow Control: None.
+** CLI.
+*** User Exec Mode:
+- Default mode when connected to CLI.
+- Prompt: (Hostname)>
+  - User EXEC mode is limited.
+  - User can view config but cannot make changes.
+  - Also known as User Mode.
+  - Using the enable command in User EXEC mode switches to Privileged EXEC mode.
+*** Privileged Exec Mode:
+- Provides complete access to view configuration, restart device, etc.
+- Cannot change configuration, but can change device time, save config, etc.
+- Prompt: (Hostname)#
+- ? to view available commands.
+*** Global Configuration Mode
+- To enter Global Configuration Mode enter the following command within
+  Privileged EXEC mode.
+  - configure terminal or conf t
+  - Type 'exit' to drop back into Privileged EXEC mode.
+*** Enable Password for User EXEC mode:
+- Router(config): enable password (password)
+  - Passwords are case-sensitive
+  - This command encrypts plain-text passwords, visible in the config files,
+    using simply encryption.
+- Router(config)# service password-encryption
+  - Current passwords will be encrypted.
+  - Future passwords will be encrypted
+  - enable secret will not be affected.
+- Enable passwords for Privileged EXEC mode.
+  - Router(config)# enable secret (password)
+  - enable secret will always be encrypted at level 5.
+- Two separate config files kept on device at once.
+  - Running config:
+    - The current active configuration on the device. As you enter commands on
+      the CLI you edit the active config.
+  - Startup config:
+    - Configuration file loaded upon restart of the device.
+- To see config files in Privileged EXEC mode:
+  - Router# show running-config
+  - Router# show startup-config
+- To save running config file:
+  - Router# write
+  - Router# write memory
+  - Router# copy running-config startup-config
+- To encrypt passwords:
+  - Router# conf f
+  - Router(config)# service password-encryption
+  - enable secret overrides enable password and uses stronger encryption.
+- You can use no keyword to delete command.
+*** Modes
+- Router> = user EXEC mode
+- Router# = privilege EXEC mode
+- Router(config)# = global configuration mode.
+*** Command/Mode review
+- Router>enable # Used to enter privileged EXEC mode.
+- Router#configure terminal # Used to enter global configuration mode.
+- Router(config)#enable password password # Configures privileged EXEC mode password.
+- Router(config)#service password-encryption # Encrypts enable password.
+- Router(config)#enable secret # configure more secure encrypted enable password.
+- Router(config)#run privileged-exec-level-command # Executes privileged-exec
+  level command from global configuration mode.
+- Router(config)#no command # removes command.
+- Router(config)#show running-config # Show current active config file.
+- Router(config)#show startup-config # Show saved config, loaded if device is restarted.
+- Router(config)#write # saves config
+- Router(config)#write memory # saves config
+- Router(config)#copy running-config startup-config # Saves config.

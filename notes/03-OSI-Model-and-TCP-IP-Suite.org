@@ -1,0 +1,57 @@
+* Day 3 - OSI Model and TCP/IP Suite
+** OSI Model
+- The Open Systems Interconnection Model is a conceptual model that categorizes
+  and standardizes various functions in a network, in which functions are divide
+  into seven layers. Encapsulation is a description of the processes whereby
+  data is transformed as it moves up through layers in a network, with
+  de-encapsulation being the opposite. These layers are the Application,
+  Presentation, Session, Transport, Network, Data Link, and Physical. All People
+  Seem To Need Data Processing is a useful mnemonic device for remembering
+  these.
+*** Application, Presentation, Session
+- Network engineers do not typically work with the top three layers, whereas
+  application developers work with the top layers to connect their applications
+  over networks.
+*** Application
+- The Application Layer is the layer closest to the end user and allows for
+  interactions with and between software applications, with functions including
+  the identification of communication partners and the syncronization of
+  communications.
+*** Presentation
+- The Presentation Layer translates data to the appropriate format.
+*** Session
+- The Session Layer controls sessions between communicating hosts, and
+  establishes, manages, and terminates connections between local and remote
+  applications.
+*** Transport
+- The Transport Layer segments data into smaller segments which can be more
+  easily sent over a network and are less likely to cause transmission problems
+  if errors occur. When data from Layers 7 to 5 arrive, they receive a Layer 4
+  header, creating a data protocol unit called a Segment, which consists of the
+  data and the Layer 4 header.
+*** Network
+- The Network Layer provides connectivity between hosts on different network
+  with logical addressing and path selection between source and destination.
+  When a segment arrives at the Network Layer it receives a Layer 3 header,
+  creating a PDU known as a packet.
+*** Data Link
+- The Data Link Layer uses Level 2 addressing and provides data transfer,
+  node-to-node connectivity, defines how data is formatted for physical
+  transmission, and detects and possibly corrects Layer 1 errors.
+*** Physical
+- Defines physical characteristics of the medium used to transfer data between
+  devices; Voltage levels, maximum transmission distances, physical connectors,
+  cable specs. Digital bits are converted into electrical or radio signals.
+*** Protocol Data Units (PDU)
+| OSI Layer # | PDU Name | Protocol Data Added    |
+|-------------+----------+------------------------|
+|       7 - 5 | Data     | Data                   |
+|           4 | Segment  | Layer 4 Header         |
+|           3 | Packet   | Layer 3 Header         |
+|           2 | Frame    | Layer 2 Trailer/Header |
+|           1 | Bit      | 0/1 Transmission       |
+** TCP/IP Suite
+- The TCP/IP Suite, developed by the USDOD through DARPA is a simpler conceptual
+  model named for the foundational protocols in the suite. It is the model most
+  commonly used in modern networks, with a similar structure to the OSI model,
+  but with fewer layers. Application, Transport, Internet, Link.

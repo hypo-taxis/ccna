@@ -1,0 +1,28 @@
+* Day 16 - VLANs
+- A LAN is a single broadcast domain.
+- A broadcast domain is the group of devices which will receive a broadcast
+  frame (Destination MAC: FFFF.FFFF.FFFF) sent by any one of the members.
+- Lots of unnecessary broadcast traffic can reduce network performance.
+** VLAN
+- Logically separates end hosts at L2.
+- Are configured on L2 switches per-interface.
+- Any end host connected to a vlan interface is a member.
+*** Purpose
+- Reduces unnecessary broadcast traffic.
+- Limits broadcast and unknown unicast traffic; messages won't be received by
+  devices outside of the VLAN.
+- Switches do not forward traffic between hosts in different VLANs, including
+  broadcast/unknown unicast traffic.
+*** Config
+- SW1#show vlan brief
+  - Shows which VLANs exist and what interfaces are in each VLAN.
+- SW(config)# interface range (range)
+- SW(config-if-range)#switchport mode access ## sets interface as access port.
+- SW1(config)#vlan 10 (creates vlan)
+  - SW1(config-vlan)#name (creates name)
+- VLAN 1002-1005 exist by defaults and cannot be deleted.
+- Use the "interface range" command to select all the interfaces at once.
+- Use the switchport mode access command to set the interface as an access port.
+**** Access Port
+- Switchport which belongs to a single VLAN, and usually connects to end hosts.
+- Switchports which carry multiple VLANs are called Trunk Ports.

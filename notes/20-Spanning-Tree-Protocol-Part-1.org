@@ -1,0 +1,48 @@
+* Day 20 - Spanning Tree Protocol (Part 1)
+** Redundancy
+- Essential in modern network design because businesses expect constant uptime.
+  Eliminating single points of failure achieves redundancy. Spanning
+  Tree Protocol allows the redirection of traffic if a network component fails.
+- Complications:
+  - Most PCs only have a single NIC.
+  - Broadcast Storms wherein a network becomes flooded with ARP requests.
+  - MAC Address Flapping: MAC Tables are updated each time a frame arrives from
+    a source address. When frames with the same MAC Address repeatedly arrive on
+    different interfaces, the switch is constantly updating the associated
+    interface in its MAC table. This is an example of a L2 loop.
+** STP
+- Solves L2 loops by blocking redundant ports, which is akin to disabling the
+  interface. Blocked interfaces act as backups that can enter a forwarding state
+  if an active interface fails. Interfaces in a blocking state only send or
+  receive bridge protocol data units. STP uses the term "bridge", an obsolete
+  networking technology - switch is the correct designation.
+- If changes occur in the network connections, traffic will adjust according to
+  STP algorithms, adjusting the network topology.
+- The STP algorithm determines whether a port should be forwarding or blocking,
+  creating a single path to and from each node in a network, preventing L2
+  loops.
+- Every two seconds and STP-enabled switche will send a "Hello BPDU" out of all
+  interfaces. When a switch receives a "Hello BPDU" it knows that the particular
+  interface is connected to another switch, and to therefore not use STP or send
+  a "Hello BPDU."
+- The Bridge ID field of Bridge Protocol Data Units is used by a switch to elect
+  root bridges for a network. The switch with the lowest Bridge ID becomes the
+  root bridge of a network. When a switch becomes the root bridge, all ports are
+  put into a forwarding state, becoming designated ports, and all other switches
+  in the topology must have a path to reach it.
+- Bridge Priority is compared first, with the MAC Addresses being compared if
+  there is a tie.
+- When a switch is powered on, it assumes it is the root bridge, and only
+  changes this position if it receives a BPDU with a lower bridge ID. Once the
+  topology has converged and agreed upon a root bridge, only the root bridge
+  will send BPDUs, which will be forwarded by other switches in the network.
+*** Steps
+- A switch is elected as the root bridge and all ports on the device are
+  designated forwarding ports.
+- Each remaining switch will select one interface to be its Root Port. The
+  selection order is calculated by the Lowest Root Cost, Lowest Neighbor Bridge
+  ID, and the Lowest Neighbor Port ID.
+- Each remaining collision domain will select one interface as a designation
+  port and a non-designated port. These ports are selected by the determining
+  the interface with the Lowest Root Cost, followed by the Lowest Bridge ID in
+  the event of a tie.
