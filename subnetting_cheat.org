@@ -49,37 +49,3 @@
 |         252 | 11111100 |   3 | 00000011 |   |   |   |   |
 |         254 | 11111110 |   1 | 00000001 |   |   |   |   |
 |         255 | 11111111 |   0 | 00000000 |   |   |   |   |
-** Squares
-value: 0 square: 0
-value: 1 square: 1
-value: 2 square: 4
-value: 3 square: 9
-value: 4 square: 16
-value: 5 square: 25
-value: 6 square: 36
-value: 7 square: 49
-value: 8 square: 64
-value: 9 square: 81
-value: 10 square: 100
-value: 11 square: 121
-value: 12 square: 144
-value: 13 square: 169
-value: 14 square: 196
-value: 15 square: 225
-value: 16 square: 256
-value: 17 square: 289
-value: 18 square: 324
-value: 19 square: 361
-value: 20 square: 400
-value: 21 square: 441
-value: 22 square: 484
-value: 23 square: 529
-value: 24 square: 576
-value: 25 square: 625
-value: 26 square: 676
-value: 27 square: 729
-value: 28 square: 784
-value: 29 square: 841
-value: 30 square: 900
-value: 31 square: 961
-value: 32 square: 1024
