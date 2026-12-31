@@ -1,8 +1,4 @@
-Collection of notes and scripts created during CCNA studies. Context f: These
-are personal notes and resources I've created while studying for the CCNA
-certification. I have a non-trivial amount of computational training, have
-worked in telecom, and have been writing software as a hobbyist and using linux
-for the better part of a decade. 
+Collection of notes and scripts created during CCNA studies. 
 
 I've recently been tasking Codex with processing various texts and populating org-mode files which will create inconsistencies across various files. The day by day files in notes/ correspond to the JITLab curricula on youtube as of 12/2026. 
 
